@@ -1,14 +1,14 @@
 {
   "year": 2026,
   "week": 12,
-  "updated": "2026-11-29 09:32 PT",
+  "updated": "2026-11-29 09:47 PT",
   "games": [
     {
       "a": "Pierson",
       "b": "Riley",
       "a_pts": 13.4,
       "b_pts": 1.9,
-      "a_proj": 102.8,
+      "a_proj": 102.57,
       "b_proj": 98.76
     },
     {
@@ -40,7 +40,7 @@
       "b": "KnardDawg",
       "a_pts": 27.5,
       "b_pts": 59.3,
-      "a_proj": 112.91,
+      "a_proj": 112.29,
       "b_proj": 101.73
     },
     {
