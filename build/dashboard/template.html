@@ -1786,7 +1786,7 @@ function luckRows() {
 function renderRecords() {
   // Single-game records (one row per game, winner's view)
   const G = PLAYED.filter(m => m.result === 1 && m.opp_score > 0).map(m => ({
-    year: m.year, week: m.week, w: m.owner, l: m.opponent, ws: m.score, ls: m.opp_score, margin: m.score - m.opp_score }));
+    year: m.year, week: m.week, w: m.owner, l: m.opponent, ws: m.score, ls: m.opp_score, margin: m.score - m.opp_score, total: m.score + m.opp_score }));
   const game = (g, who, val, title) => { const me = who === 'w' ? g.w : g.l, other = who === 'w' ? g.l : g.w;
     return { main: `${me}${retiredTag(me)}${teamTag(me, g.year)}`,
       click: `openGameModal(${g.year},${g.week},'${g.w}','${g.l}','${who}','${title}')`,
@@ -1799,19 +1799,16 @@ function renderRecords() {
     recCard('Closest game',         top(G, 'margin',  1).map(g => game(g, 'w', fmt2(g.margin), 'Closest game'))),
     recCard('Most points in a loss',top(G, 'ls', -1).map(g => game(g, 'l', fmt1(g.ls), 'Most points in a loss'))),
     recCard('Fewest points in a win',top(G, 'ws',  1).map(g => game(g, 'w', fmt1(g.ws), 'Fewest points in a win'))),
+    recCard('Most combined points', top(G, 'total', -1).map(g => game(g, 'w', fmt1(g.total), 'Most combined points'))),
   ].join('');
 
   // Streaks
   const st = streakRecords();
   const sRows = arr => arr.sort((a, b) => b.len - a.len || gameOrder(b.end) - gameOrder(a.end)).slice(0, REC_N).map(r => ({
     main: r.owner + retiredTag(r.owner), sub: `${gk(r.start.year, r.start.week)} – ${gk(r.end.year, r.end.week)}`, val: r.len, cur: r.end.year === SEASON_YEAR }));
-  const active = Object.values(
-    [...st.W, ...st.L].reduce((acc, r) => { const o = r.owner; if (!acc[o] || gameOrder(r.end) > gameOrder(acc[o].end)) acc[o] = { ...r, type: st.W.includes(r) ? 'W' : 'L' }; return acc; }, {})
-  ).filter(r => isCurrent(r.owner)).sort((a, b) => b.len - a.len).slice(0, REC_N);
   document.getElementById('rec-streaks').innerHTML = [
     recCard('Longest winning streaks', sRows(st.W)),
     recCard('Longest losing streaks',  sRows(st.L)),
-    recCard('Active streaks (current owners)', active.map(r => ({ main: r.owner, sub: `since ${gk(r.start.year, r.start.week)}`, val: (r.type) + r.len }))),
   ].join('');
 
   // Luck all-time
