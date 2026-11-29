@@ -697,8 +697,9 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <p style="margin-top:10px"><button class="tab-btn" style="border:1px solid #1e293b" onclick="pathReset()">Clear locked results</button> <span id="path-picks-note" style="font-size:11px;color:#64748b;margin-left:8px"></span></p>
   </div>
 
-  <div class="section">
+  <div class="section" id="path-flow-sec">
     <div class="section-title">Final Two Weeks Flowchart <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; selected team's last two weeks: its own game plus the key games elsewhere &middot; branches with playoff and bye odds, final records and tiebreaker exposure</span></div>
+    <div style="margin:6px 0 0"><button class="tab-btn" id="path-copy-btn" style="border:1px solid #1e293b;padding:3px 10px" onclick="copyPathImage(this)">Copy as image</button></div>
     <div id="path-tree-ctl" style="margin:6px 0 10px"></div>
     <div id="path-tree"></div>
   </div>
@@ -2184,6 +2185,25 @@ function renderPath() {
   renderPathExplorer();
 }
 
+// Copy the flowchart section as a landscape PNG (html2canvas loaded on demand)
+async function copyPathImage(btn) {
+  const label = btn.textContent, say = t => { btn.textContent = t; setTimeout(() => btn.textContent = label, 2000); };
+  try {
+    btn.textContent = 'Rendering...';
+    if (!window.html2canvas) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    const sec = document.getElementById('path-flow-sec'), tree = document.getElementById('path-tree');
+    const w = Math.max(sec.clientWidth, tree.scrollWidth + 4);
+    const shot = await html2canvas(sec, { backgroundColor: '#0f1117', scale: 2, useCORS: true, width: w, windowWidth: w + 80,
+      ignoreElements: el => el.id === 'path-tree-ctl' || el.id === 'path-copy-btn',
+      onclone: d => { const s = d.getElementById('path-flow-sec'); s.style.overflow = 'visible'; s.style.width = w + 'px'; const t = d.getElementById('path-tree'); t.style.overflow = 'visible'; } });
+    // force landscape: pad to at least 16:10, content left-aligned on the page background
+    const c = document.createElement('canvas'); c.width = Math.max(shot.width, Math.round(shot.height * 1.6)); c.height = shot.height;
+    const g = c.getContext('2d'); g.fillStyle = '#0f1117'; g.fillRect(0, 0, c.width, c.height); g.drawImage(shot, Math.round((c.width - shot.width) / 2), 0);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    say('Copied!');
+  } catch (e) { console.error(e); say('Copy failed'); }
+}
 // Flowchart of the selected team's last two regular-season weeks. Each week has a header and 2-3 steps: the team's own game, then the
 // 1-2 other games that most move its playoff/bye odds. Branches carry playoff %, bye %, final records and tiebreaker exposure.
 let pathKeyN = 1, pathFocus = new Set();
@@ -2527,7 +2547,8 @@ function renderSeasonStandings(table, games, lastWeek) {
   document.getElementById('st-proj-h').textContent = Object.keys(wp.probs).length ? `Wk ${wp.next}` : 'Wk';
   const projCell = o => { const x = wp.probs[o]; if (!x) return '';
     const win = x.p >= 0.5, q = win ? x.p : 1 - x.p, pct = q >= 1 ? 100 : Math.min(99, Math.max(1, Math.round(q * 100)));
-    return `<span class="${win ? 'streak-up' : 'streak-down'}" style="font-weight:700" title="vs ${x.opp}: ${Math.round(x.p * 100)}% to win">${win ? 'W' : 'L'} ${pct}%</span>`; };
+    const grey = pct >= 47 && pct <= 53;
+    return `<span class="${grey ? 'streak-flat' : win ? 'streak-up' : 'streak-down'}" style="font-weight:700${grey ? ';color:#94a3b8' : ''}" title="vs ${x.opp}: ${Math.round(x.p * 100)}% to win">${win ? 'W' : 'L'} ${pct}%</span>`; };
   document.getElementById('standings-body').innerHTML = table.map((r, i) => `<tr data-owner="${r.owner}" onclick="setActiveOwner('${r.owner}')">
       <td class="num" style="color:#334155">${i + 1}</td>
       <td><span class="logo-cell">${logo(r.owner, SEASON_YEAR, 24)}${r.owner}</span></td>
