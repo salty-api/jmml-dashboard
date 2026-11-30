@@ -260,6 +260,15 @@ table.hm tr.dimmed { opacity: 0.15; }
 .gm-score { font-size: 22px; font-weight: 700; color: #e2e8f0; margin-bottom: 8px; }
 .gm-col.focus .gm-score { color: #fcd34d; }
 .gm-note { font-size: 11px; color: #475569; margin-top: 10px; }
+.owner-dd, .watch-dd summary { background: #111520; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+.owner-dd { display: none; width: 100%; margin-bottom: 14px; }
+.watch-dd { display: inline-block; position: relative; margin-left: 4px; vertical-align: middle; }
+.watch-dd summary { cursor: pointer; list-style: none; padding: 3px 10px; font-size: 11px; color: #94a3b8; }
+.watch-dd[open] summary { border-color: #fcd34d; color: #fcd34d; }
+.watch-dd .watch-list { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; background: #111520; border: 1px solid #334155; border-radius: 8px; padding: 6px; display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 2px; max-height: 260px; overflow-y: auto; }
+.watch-dd label { display: flex; gap: 6px; align-items: center; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 12px; color: #cbd5e1; white-space: nowrap; }
+.watch-dd label:hover { background: #1e293b; }
+@media (max-width: 700px) { .owner-dd { display: block; } .owner-cards.has-dd { display: none; } }
 @media (max-width: 700px) { .gm-cols { grid-template-columns: 1fr; } }
 .rec-card tr[onclick]:hover td { background: #161c2b; }
 .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
@@ -697,6 +706,11 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <p style="margin-top:10px"><button class="tab-btn" style="border:1px solid #1e293b" onclick="pathReset()">Clear locked results</button> <span id="path-picks-note" style="font-size:11px;color:#64748b;margin-left:8px"></span></p>
   </div>
 
+  <div class="section" id="path-trend-sec">
+    <div class="section-title"><span id="path-trend-title">Odds by Week</span> <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; chance to make the playoffs (top 6) and earn a BYE (top 2) as of the end of each week &middot; simulated from the standings and scoring through that week</span></div>
+    <div class="chart-wrap" style="height:300px"><canvas id="path-trend"></canvas></div>
+  </div>
+
   <div class="section" id="path-flow-sec">
     <div class="section-title">Final Two Weeks Flowchart <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; selected team's last two weeks: its own game plus the key games elsewhere &middot; branches with playoff and bye odds, final records and tiebreaker exposure</span></div>
     <div style="margin:6px 0 0"><button class="tab-btn" id="path-copy-btn" style="border:1px solid #1e293b;padding:3px 10px" onclick="copyPathImage(this)">Copy as image</button></div>
@@ -705,8 +719,8 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
   </div>
 
   <div class="section">
-    <div class="section-title">Most Impactful Games <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; top 10 of the final 3 weeks &middot; swing = change in a team's playoff odds between the two outcomes, in percentage points &middot; updates with locked results</span></div>
-    <table class="data-table"><thead><tr><th>Wk</th><th>Game</th><th class="num" title="Sum of every team's swing, in points">Total swing</th><th>Teams it moves most</th></tr></thead><tbody id="path-impact-body"></tbody></table>
+    <div class="section-title">Most Impactful Games <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; top 10 of the final 3 weeks &middot; swing = change in a team's odds between the two outcomes, in percentage points, summed across three tiers: making the playoffs (top 6), earning a bye (top 2) and the #1 seed &middot; updates with locked results</span></div>
+    <table class="data-table"><thead><tr><th>Wk</th><th>Game</th><th class="num" title="Sum of every team's swing across all three tiers, in points">Total swing</th><th class="num" title="Sum of every team's swing in odds of making the playoffs (top 6)">Playoffs</th><th class="num" title="Sum of every team's swing in odds of a first-round bye (top 2)">Bye</th><th class="num" title="Sum of every team's swing in odds of the #1 seed">#1 Seed</th><th>Moves most</th></tr></thead><tbody id="path-impact-body"></tbody></table>
     <p style="font-size:10px;color:#334155;margin-top:6px">Odds come from 40,000 simulated finishes (same scoring model as the Season tab). Locking results keeps only the simulations that match them, which is a Bayesian update: P(playoffs | results) = P(playoffs and results) / P(results). With many locks the sample shrinks and small swings get noisy.</p>
   </div>
 </div>
@@ -2101,7 +2115,7 @@ function pathSim(table, mu, remaining) {
   const owners = table.map(r => r.owner), T = owners.length, G = remaining.length, N = PATH_N;
   const idx = Object.fromEntries(owners.map((o, i) => [o, i]));
   const ga = remaining.map(g => idx[g.a]), gb = remaining.map(g => idx[g.b]), m = owners.map(o => mu[o]);
-  const winA = new Uint8Array(N * G), made = new Uint8Array(N * T), bye = new Uint8Array(N * T), tieP = new Uint8Array(N * T), tieB = new Uint8Array(N * T);
+  const winA = new Uint8Array(N * G), made = new Uint8Array(N * T), bye = new Uint8Array(N * T), top = new Uint8Array(N * T), tieP = new Uint8Array(N * T), tieB = new Uint8Array(N * T);
   const pos = Object.fromEntries(owners.map(o => [o, { pos: owners.map(() => 0) }]));
   const w = new Float64Array(T), pf = new Float64Array(T), order = owners.map((_, i) => i);
   for (let n = 0; n < N; n++) {
@@ -2113,9 +2127,9 @@ function pathSim(table, mu, remaining) {
     }
     order.sort((x, y) => w[y] - w[x] || pf[y] - pf[x]);
     const t6 = w[order[PLAYOFF_TEAMS - 1]] === w[order[PLAYOFF_TEAMS]], t2 = w[order[1]] === w[order[2]];
-    for (let i = 0; i < T; i++) { if (t6 && w[order[i]] === w[order[PLAYOFF_TEAMS - 1]]) tieP[n * T + order[i]] = 1; if (t2 && w[order[i]] === w[order[1]]) tieB[n * T + order[i]] = 1; pos[owners[order[i]]].pos[i]++; if (i < PLAYOFF_TEAMS) made[n * T + order[i]] = 1; if (i < 2) bye[n * T + order[i]] = 1; }
+    for (let i = 0; i < T; i++) { if (t6 && w[order[i]] === w[order[PLAYOFF_TEAMS - 1]]) tieP[n * T + order[i]] = 1; if (t2 && w[order[i]] === w[order[1]]) tieB[n * T + order[i]] = 1; pos[owners[order[i]]].pos[i]++; if (i < PLAYOFF_TEAMS) made[n * T + order[i]] = 1; if (i < 2) bye[n * T + order[i]] = 1; if (i === 0) top[n * T + order[i]] = 1; }
   }
-  return { owners, idx, remaining, T, G, N, winA, made, bye, tieP, tieB, pos, ga, gb };
+  return { owners, idx, remaining, T, G, N, winA, made, bye, top, tieP, tieB, pos, ga, gb };
 }
 
 // Simulations matching every locked result: the Bayesian "evidence"
@@ -2148,6 +2162,7 @@ function renderPath() {
   info.through = info.lastWeek;
   document.getElementById('path-h1').textContent = `${SEASON_YEAR} Playoff Path`;
   document.getElementById('path-sub').textContent = `Through Week ${info.through}${lw ? ' (Week ' + lw.week + ' in progress, simulated from live ESPN projections)' : ''} · ${info.maxWeek - info.through} regular-season week${info.maxWeek - info.through === 1 ? '' : 's'} left · who is in, who is out, and which games decide it`;
+  pathTrend = null;
   pathData = pathSim(table, mu, remaining);
   pathData.table = table;
   pathData.maxWeek = info.maxWeek;
@@ -2185,6 +2200,21 @@ function renderPath() {
   renderPathExplorer();
 }
 
+// Mobile (<=700px): each owner-card picker also gets a <select>; CSS shows one or the other. Kept in sync via MutationObserver.
+function syncOwnerDD(box) {
+  let dd = box.previousElementSibling;
+  if (!dd || !dd.classList.contains('owner-dd')) { dd = document.createElement('select'); dd.className = 'owner-dd'; box.parentNode.insertBefore(dd, box);
+    dd.onchange = () => { const c = box.children[+dd.value]; if (c) c.click(); }; }
+  const cards = [...box.children].filter(c => c.classList.contains('owner-card'));
+  dd.innerHTML = cards.map((c, i) => `<option value="${i}" ${/\bselected(-b)?\b/.test(c.className) ? 'selected' : ''}>${c.querySelector('.owner-card-name').textContent}</option>`).join('');
+  box.classList.toggle('has-dd', cards.length > 0);
+}
+document.querySelectorAll('.owner-cards').forEach(box => {
+  let busy = false;
+  new MutationObserver(() => { if (busy) return; busy = true; syncOwnerDD(box); busy = false; }).observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  syncOwnerDD(box);
+});
+
 // Copy the flowchart section as a landscape PNG (html2canvas loaded on demand)
 async function copyPathImage(btn) {
   const label = btn.textContent, say = t => { btn.textContent = t; setTimeout(() => btn.textContent = label, 2000); };
@@ -2206,7 +2236,7 @@ async function copyPathImage(btn) {
 }
 // Flowchart of the selected team's last two regular-season weeks. Each week has a header and 2-3 steps: the team's own game, then the
 // 1-2 other games that most move its playoff/bye odds. Branches carry playoff %, bye %, final records and tiebreaker exposure.
-let pathKeyN = 1, pathFocus = new Set();
+let pathKeyN = 1, pathFocus = new Set(), pathWatchOpen = false;
 function setPathKeyN(k) { pathKeyN = k; renderPathTree(); }
 function togglePathFocus(o) { pathFocus.has(o) ? pathFocus.delete(o) : pathFocus.add(o); renderPathTree(); }
 function renderPathTree() {
@@ -2220,7 +2250,7 @@ function renderPathTree() {
   const sims = []; for (let s = 0; s < D.N; s++) if (!picks.some(([g, side]) => bit(s, g) !== side)) sims.push(s);
   const n = sims.length;
   document.getElementById('path-tree-ctl').innerHTML = [1, 2].map(k => `<button class="tab-btn ${pathKeyN === k ? 'active' : ''}" style="border:1px solid #1e293b;padding:3px 10px" onclick="setPathKeyN(${k})">${k} key game${k > 1 ? 's' : ''} per week</button>`).join(' ')
-    + `<div style="margin-top:8px;font-size:11px;color:#64748b">Watch teams (key games must involve one of them; none selected = biggest swing): ` + D.owners.filter(o => o !== pathSel).map(o => `<span onclick="togglePathFocus('${o.replace(/'/g, "\\'")}')" style="cursor:pointer;display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;border:1px solid ${pathFocus.has(o) ? '#fcd34d' : '#1e293b'};${pathFocus.has(o) ? 'background:#3b2f06;color:#fcd34d;' : ''}">${nm(o)}</span>`).join('') + '</div>';
+    + `<div style="margin-top:8px;font-size:11px;color:#64748b">Watch teams (key games must involve one of them; none selected = biggest swing): <details class="watch-dd" ${pathWatchOpen ? 'open' : ''} ontoggle="pathWatchOpen = this.open"><summary>${pathFocus.size ? [...pathFocus].map(nm).join(', ') : 'None selected'} &#9662;</summary><div class="watch-list">` + D.owners.filter(o => o !== pathSel).map(o => `<label><input type="checkbox" ${pathFocus.has(o) ? 'checked' : ''} onchange="togglePathFocus('${o.replace(/'/g, "\\'")}')">${nm(o)}</label>`).join('') + '</div></details></div>';
   if (!n) { host.innerHTML = '<p style="color:#475569;font-size:12px">No simulations match the locked results.</p>'; return; }
 
   // levels: per week, the team's own game then the other games that swing its odds most
@@ -2283,7 +2313,44 @@ function pathPick(o) { if (o !== pathSel) pathFocus = new Set(); pathSel = o; re
 function pathLock(g, side) { if (pathPicks[g] === side) delete pathPicks[g]; else pathPicks[g] = side; renderPathExplorer(); }
 function pathReset() { pathPicks = {}; renderPathExplorer(); }
 
+// Weekly trend: re-run a small sim as of the end of each played week (cached per renderPath)
+let pathTrend = null;
+function computePathTrend() {
+  if (pathTrend) return pathTrend;
+  const games = seasonGames(), weeks = [...new Set(games.filter(m => m.game_type !== 'Playoffs').map(m => m.week))].sort((a, b) => a - b), N = 3000, out = { weeks, by: {} };
+  META.current_owners.forEach(o => out.by[o] = { po: [], bye: [] });
+  for (const wk of weeks) {
+    const g = games.filter(m => m.week <= wk), tb = seasonTable(g), mu = seasonModel(g);
+    const rem = uniquePairs(seasonRegular().filter(m => m.week > wk)).filter(x => mu[x.a] != null && mu[x.b] != null);
+    const owners = tb.map(r => r.owner), idx = Object.fromEntries(owners.map((o, i) => [o, i])), T = owners.length;
+    const po = new Float64Array(T), by = new Float64Array(T), w = new Float64Array(T), pf = new Float64Array(T), order = owners.map((_, i) => i);
+    for (let n = 0; n < N; n++) {
+      for (let t = 0; t < T; t++) { w[t] = tb[t].w; pf[t] = tb[t].pf; }
+      for (const x of rem) { const a = idx[x.a], b = idx[x.b], sa = mu[x.a] + LEAGUE_SD * randn(), sb = mu[x.b] + LEAGUE_SD * randn(); pf[a] += sa; pf[b] += sb; w[sa > sb ? a : b]++; }
+      order.sort((x, y) => w[y] - w[x] || pf[y] - pf[x]);
+      for (let i = 0; i < T; i++) { if (i < PLAYOFF_TEAMS) po[order[i]]++; if (i < 2) by[order[i]]++; }
+    }
+    META.current_owners.forEach(o => { const i = idx[o]; out.by[o].po.push(i == null ? null : po[i] / N * 100); out.by[o].bye.push(i == null ? null : by[i] / N * 100); });
+  }
+  return (pathTrend = out);
+}
+function renderPathTrend() {
+  const tr = computePathTrend(), d = tr.by[pathSel];
+  if (!d) return;
+  document.getElementById('path-trend-title').textContent = `${pathSel} \u00b7 Odds by Week`;
+  destroyChart('path-trend');
+  const mk = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color, tension: 0.25, pointRadius: 4, borderWidth: 2.5, spanGaps: true });
+  chartInstances['path-trend'] = new Chart(document.getElementById('path-trend'), {
+    type: 'line',
+    data: { labels: tr.weeks.map(w => 'Wk ' + w), datasets: [mk('Make playoffs', d.po, '#4ade80'), mk('Earn a BYE', d.bye, '#fcd34d')] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8' } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.parsed.y > 0 && c.parsed.y < 1 ? '<1' : Math.round(c.parsed.y)}%` } } },
+      scales: { x: { grid: { color: '#1a2030' }, ticks: { color: '#475569' } }, y: { min: 0, max: 100, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } } } },
+  });
+}
+
 function renderPathExplorer() {
+  renderPathTrend();
   const D = pathData, T = D.T, G = D.G, sel = D.idx[pathSel], pk = pathPicks;
   const sims = pathMatch(pk), n = sims.length, pct = x => x * 100;
   const f0 = p => `${Math.round(p)}%`;
@@ -2291,13 +2358,13 @@ function renderPathExplorer() {
     `<div class="owner-card sm ${r.owner === pathSel ? 'selected' : ''}" onclick="pathPick('${r.owner}')"><div class="owner-card-name">${r.owner}</div></div>`).join('');
 
   // per-game, per-team counts of made-playoffs by outcome, within the matching sims
-  const cnt = D.win.map(() => [new Float64Array(T), new Float64Array(T)]), tot = D.win.map(() => [0, 0]);
+  const cnt = D.win.map(() => [new Float64Array(T), new Float64Array(T)]), cntB = D.win.map(() => [new Float64Array(T), new Float64Array(T)]), cntT = D.win.map(() => [new Float64Array(T), new Float64Array(T)]), tot = D.win.map(() => [0, 0]);
   const made = new Float64Array(T), byeC = new Float64Array(T);
   const own = D.remaining.map((g, i) => i).filter(i => D.ga[i] === sel || D.gb[i] === sel);
   const scen = {}; // own wins -> [sims, made, bye]
   for (const s of sims) {
     for (let t = 0; t < T; t++) { made[t] += D.made[s * T + t]; byeC[t] += D.bye[s * T + t]; }
-    D.win.forEach((g, k) => { const side = D.winA[s * G + g] ? 0 : 1; tot[k][side]++; const c = cnt[k][side]; for (let t = 0; t < T; t++) c[t] += D.made[s * T + t]; });
+    D.win.forEach((g, k) => { const side = D.winA[s * G + g] ? 0 : 1; tot[k][side]++; const c = cnt[k][side], cb = cntB[k][side], ct = cntT[k][side]; for (let t = 0; t < T; t++) { c[t] += D.made[s * T + t]; cb[t] += D.bye[s * T + t]; ct[t] += D.top[s * T + t]; } });
     let ow = 0; for (const g of own) ow += (D.winA[s * G + g] ? D.ga[g] === sel : D.gb[g] === sel) ? 1 : 0;
     (scen[ow] = scen[ow] || [0, 0, 0]); scen[ow][0]++; scen[ow][1] += D.made[s * T + sel]; scen[ow][2] += D.bye[s * T + sel];
   }
@@ -2323,6 +2390,7 @@ function renderPathExplorer() {
 
   // rooting guide for the selected team and league-wide impact table
   const prob = (k, side, t) => tot[k][side] >= PATH_MIN ? pct(cnt[k][side][t] / tot[k][side]) : null;
+  const probT = (src, k, side, t) => tot[k][side] >= PATH_MIN ? pct(src[k][side][t] / tot[k][side]) : null;
   const lockBtn = (g, side, txt, extra) => `<span onclick="event.stopPropagation();pathLock(${g},${side})" style="cursor:pointer;padding:1px 6px;border-radius:4px;border:1px solid ${pk[g] === side ? '#fcd34d' : '#1e293b'};${pk[g] === side ? 'background:#3b2f06;color:#fcd34d;' : ''}${extra || ''}">${txt}</span>`;
   const name = o => o.split('/')[0];
   const rows = D.win.map((g, k) => { const gm = D.remaining[g], sw = (() => { const a = prob(k, 0, sel), b = prob(k, 1, sel); return a == null || b == null ? null : a - b; })();
@@ -2341,17 +2409,19 @@ function renderPathExplorer() {
 
   renderPathTree();
 
-  // impact table: every team's swing per game
-  const imp = D.win.filter(g => pk[g] == null).map(g => { const k = D.win.indexOf(g), gm = D.remaining[g], per = [];
-    for (let t = 0; t < T; t++) { const a = prob(k, 0, t), b = prob(k, 1, t); if (a != null && b != null) per.push({ t, a, b, sw: a - b }); }
-    return { g, gm, per, total: per.reduce((x, y) => x + Math.abs(y.sw), 0) }; }).sort((x, y) => y.total - x.total).slice(0, 10);
+  // impact table: every team's swing per game across three tiers: playoffs (top 6), bye (top 2), #1 seed
+  const TIERS = [['po', 'Playoffs', cnt, '#4ade80'], ['bye', 'Bye', cntB, '#fcd34d'], ['top', '#1 Seed', cntT, '#38bdf8']];
+  const imp = D.win.filter(g => pk[g] == null).map(g => { const k = D.win.indexOf(g), gm = D.remaining[g], per = [], tt = { po: 0, bye: 0, top: 0 };
+    for (let t = 0; t < T; t++) for (const [key, , src] of TIERS) { const a = probT(src, k, 0, t), b = probT(src, k, 1, t); if (a != null && b != null) { per.push({ t, key, a, b, sw: a - b }); tt[key] += Math.abs(a - b); } }
+    return { g, gm, per, tt, total: tt.po + tt.bye + tt.top }; }).sort((x, y) => y.total - x.total).slice(0, 10);
   document.getElementById('path-impact-body').innerHTML = imp.map(r => {
-    const chips = [...r.per].sort((x, y) => Math.abs(y.sw) - Math.abs(x.sw)).slice(0, 4).filter(x => Math.abs(x.sw) >= 1).map(x => {
-      const o = D.owners[x.t], rootFor = x.sw > 0 ? r.gm.a : r.gm.b, part = o === r.gm.a || o === r.gm.b;
-      return `<span title="${o}: ${f0(x.a)} if ${r.gm.a} wins, ${f0(x.b)} if ${r.gm.b} wins" style="display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:10px;background:#111827;border:1px solid ${part ? '#854d0e' : '#1e293b'};font-size:11px;white-space:nowrap"><b style="color:${ownerColor(o, SEASON_YEAR)}">${name(o)}</b> ${Math.abs(x.sw).toFixed(0)} pts <span style="color:#64748b">${part ? 'plays' : 'roots ' + name(rootFor)}</span></span>`; }).join('');
+    const chips = [...r.per].sort((x, y) => Math.abs(y.sw) - Math.abs(x.sw)).filter(x => Math.abs(x.sw) >= 1).slice(0, 5).map(x => {
+      const o = D.owners[x.t], rootFor = x.sw > 0 ? r.gm.a : r.gm.b, part = o === r.gm.a || o === r.gm.b, tr = TIERS.find(z => z[0] === x.key);
+      return `<span title="${o} ${tr[1]}: ${f0(x.a)} if ${r.gm.a} wins, ${f0(x.b)} if ${r.gm.b} wins" style="display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:10px;background:#111827;border:1px solid ${part ? '#854d0e' : '#1e293b'};font-size:11px;white-space:nowrap"><b style="color:${ownerColor(o, SEASON_YEAR)}">${name(o)}</b> <span style="color:${tr[3]}">${tr[1]}</span> ${Math.abs(x.sw).toFixed(0)} pts <span style="color:#64748b">${part ? 'plays' : 'roots ' + name(rootFor)}</span></span>`; }).join('');
+    const cell = (v, c) => `<td class="num" style="color:${v >= 1 ? c : '#475569'}">${v.toFixed(0)}</td>`;
     return `<tr><td>${r.gm.week}</td>
       <td style="white-space:nowrap">${name(r.gm.a)} <span style="color:#475569">vs</span> ${name(r.gm.b)}</td>
-      <td class="num" style="font-weight:700">${r.total.toFixed(0)}</td><td>${chips || '<span style="color:#475569">little effect</span>'}</td></tr>`; }).join('');
+      <td class="num" style="font-weight:700">${r.total.toFixed(0)}</td>${cell(r.tt.po, '#4ade80')}${cell(r.tt.bye, '#fcd34d')}${cell(r.tt.top, '#38bdf8')}<td>${chips || '<span style="color:#475569">little effect</span>'}</td></tr>`; }).join('');
 }
 
 // ══════════════════════════════════════════════════════
