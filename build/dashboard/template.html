@@ -218,7 +218,7 @@ table.hm tr.dimmed { opacity: 0.15; }
 .mg-score { font-variant-numeric: tabular-nums; font-size: 12px; color: #94a3b8; }
 .mg-score.winner { color: #e2e8f0; }
 .mg-vs { font-size: 10px; color: #1e293b; }
-.pt-tree { overflow-x: auto; padding-bottom: 6px; } .pt-br { display: flex; align-items: center; margin: 4px 0; } .pt-node { position: relative; flex: none; }
+.pt-tree { overflow-x: auto; padding-bottom: 6px; } .pt-br { display: flex; align-items: center; margin: 2px 0; } .pt-node { position: relative; flex: none; }
 /* connectors: parent stub -> trunk that spans only from the first child's centre to the last child's centre -> stub into each child */
 .pt-kids { position: relative; display: flex; flex-direction: column; margin-left: 14px; }
 .pt-kids::before { content: ''; position: absolute; left: -14px; width: 14px; top: 50%; border-top: 2px solid #64748b; }
@@ -226,8 +226,9 @@ table.hm tr.dimmed { opacity: 0.15; }
 .pt-kids > .pt-br::before { content: ''; position: absolute; left: 0; width: 2px; top: -4px; bottom: -4px; background: #64748b; }
 .pt-kids > .pt-br:first-child::before { top: 50%; } .pt-kids > .pt-br:last-child::before { bottom: 50%; }
 .pt-kids > .pt-br::after { content: ''; position: absolute; left: 0; width: 16px; top: 50%; border-top: 2px solid #64748b; }
-.pt-card { width: 210px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 7px 10px; font-size: 11px; color: #cbd5e1; } .pt-root { border-color: #fcd34d88; }
-.pt-h { font-weight: 700; font-size: 11px; margin-bottom: 4px; color: #e2e8f0; } .pt-row { display: flex; justify-content: space-between; } .pt-note { font-size: 10px; color: #64748b; margin-top: 3px; }
+.pt-line { display: flex; justify-content: space-between; gap: 8px; } .pt-sims { float: right; font-weight: 400; font-size: 10px; color: #64748b; margin-left: 6px; }
+.pt-card { width: 210px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 4px 8px; font-size: 11px; color: #cbd5e1; } .pt-root { border-color: #fcd34d88; }
+.pt-h { font-weight: 700; font-size: 11px; margin-bottom: 2px; color: #e2e8f0; } .pt-row { display: flex; justify-content: space-between; } .pt-note { font-size: 10px; color: #64748b; margin-top: 3px; }
 .scoreboard-stack { display: flex; flex-direction: column; gap: 18px; }
 .scoreboard { background: #07090c; border: 3px solid #e2e8f0; border-radius: 6px; box-shadow: 0 0 0 2px #07090c, 0 0 0 4px #475569, 0 6px 18px rgba(0,0,0,.5); padding: 12px 16px 14px; }
 .sb-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1f2937; padding-bottom: 8px; margin-bottom: 10px; }
@@ -2288,12 +2289,11 @@ function renderPathTree() {
   const card = (pre, d) => {
     const L = levels[d], o = +pre[d], lb = label(L, o), a = agg(pre);
     if (a.n < 30) return `<div class="pt-card" style="border-color:#1e293b;opacity:.6"><div class="pt-h" style="color:${lb.col}">${lb.txt}</div><div style="color:#475569">too rare</div></div>`;
+    const sims = `${(a.n / n * 100).toFixed(a.n / n < 0.1 ? 1 : 0)}%`;
     const po = pc(a.made, a.n), by = pc(a.bye, a.n), tb = pc(a.tie, a.n);
-    return `<div class="pt-card" style="border-color:${L.own ? lb.col + '55' : '#334155'}"><div class="pt-h" style="color:${lb.col}">${lb.txt}</div>
-      <div class="pt-row"><span>Playoffs</span><b style="color:${po >= 50 ? '#4ade80' : '#f87171'}">${odds(po)}</b></div>
-      ${by >= 10 ? `<div class="pt-row"><span>Bye (Top 2)</span><b style="color:${by >= 50 ? '#4ade80' : '#94a3b8'}">${odds(by)}</b></div>` : ''}
-      ${tb > 50 ? `<div class="pt-note" style="color:#fcd34d">Points tiebreaker in play ${Math.round(tb)}%</div>` : ''}
-      <div class="pt-note">${(a.n / n * 100).toFixed(a.n / n < 0.1 ? 1 : 0)}% of sims</div></div>`;
+    return `<div class="pt-card" style="border-color:${L.own ? lb.col + '55' : '#334155'}"><div class="pt-h" style="color:${lb.col}">${lb.txt}<span class="pt-sims" title="share of simulations">${sims}</span></div>
+      <div class="pt-line"><span>Playoffs <b style="color:${po >= 50 ? '#4ade80' : '#f87171'}">${odds(po)}</b></span>${by >= 10 ? `<span>Bye <b style="color:${by >= 50 ? '#4ade80' : '#94a3b8'}">${odds(by)}</b></span>` : ''}</div>
+      ${tb > 50 ? `<div class="pt-note" style="color:#fcd34d;margin-top:2px">Pts tiebreaker ${Math.round(tb)}%</div>` : ''}</div>`;
   };
   const build = (pre, d) => d >= levels.length ? '' : ['0', '1'].map(r => {
     const k = pre + r, kids = build(k, d + 1);
