@@ -2167,9 +2167,10 @@ function renderPath() {
   pathData = pathSim(table, mu, remaining);
   pathData.table = table;
   pathData.maxWeek = info.maxWeek;
-  // Flowchart model: the in-progress week is assumed final (favorite wins, each team banks its projection) so the tree covers only the last two weeks.
+  // Flowchart model: if the in-progress week is before the last two weeks, assume it final (favorite wins, each team banks its projection) so the tree covers only the last two weeks.
+  // Only when the in-progress week is OUTSIDE the tree's two-week window (maxWeek-1, maxWeek); otherwise it stays a live node in the tree.
   pathTreeData = null;
-  if (lw) {
+  if (lw && lw.week < info.maxWeek - 1) {
     const tt = table.map(r => ({ ...r }));
     for (const g of lw.games) {
       const a = tt.find(t => t.owner === g.a), b = tt.find(t => t.owner === g.b);
