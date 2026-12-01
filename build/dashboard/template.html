@@ -2198,7 +2198,7 @@ function renderPath() {
     <td><div class="odds-bar"><span style="width:${po(r.owner)}%"></span><b>${oddsLabel(po(r.owner))}</b></div></td>
     <td><div class="odds-bar"><span style="width:${pb(r.owner)}%"></span><b>${oddsLabel(pb(r.owner))}</b></div></td></tr>`).join('');
   renderPosMatrix(D.pos, D.owners, D.N, 'path-pos-head', 'path-pos-body');
-  if (!pathSel || !D.idx.hasOwnProperty(pathSel)) pathSel = [...D.owners].sort((a, b) => Math.abs(po(a) - 50) - Math.abs(po(b) - 50))[0];
+  if (!pathSel || !D.idx.hasOwnProperty(pathSel)) pathSel = D.idx.hasOwnProperty('Pierson') ? 'Pierson' : [...D.owners].sort((a, b) => Math.abs(po(a) - 50) - Math.abs(po(b) - 50))[0];
   renderPathExplorer();
 }
 
