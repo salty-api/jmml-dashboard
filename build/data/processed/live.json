@@ -1,55 +1,55 @@
 {
   "year": 2026,
   "week": 13,
-  "updated": "2026-12-06 13:10 PT",
+  "updated": "2026-12-06 13:13 PT",
   "games": [
     {
       "a": "Cock",
       "b": "Pierson",
       "a_pts": 38.2,
       "b_pts": 49.7,
-      "a_proj": 82.92,
-      "b_proj": 112.69
+      "a_proj": 82.61,
+      "b_proj": 110.46
     },
     {
       "a": "Riley",
       "b": "Shep",
       "a_pts": 67.0,
       "b_pts": 89.0,
-      "a_proj": 106.07,
-      "b_proj": 123.52
+      "a_proj": 106.02,
+      "b_proj": 122.91
     },
     {
       "a": "Salty",
       "b": "T-How",
       "a_pts": 57.5,
       "b_pts": 71.72,
-      "a_proj": 80.94,
-      "b_proj": 100.8
+      "a_proj": 80.67,
+      "b_proj": 99.36
     },
     {
       "a": "Buser",
       "b": "Ewert",
       "a_pts": 17.7,
       "b_pts": 63.46,
-      "a_proj": 73.34,
-      "b_proj": 83.53
+      "a_proj": 71.15,
+      "b_proj": 81.75
     },
     {
       "a": "Tayski",
       "b": "Rooney/Jackson",
       "a_pts": 78.66,
       "b_pts": 50.0,
-      "a_proj": 95.04,
-      "b_proj": 112.35
+      "a_proj": 95.01,
+      "b_proj": 111.14
     },
     {
       "a": "KnardDawg",
       "b": "Hudspeath",
-      "a_pts": 38.86,
+      "a_pts": 38.66,
       "b_pts": 62.14,
-      "a_proj": 88.49,
-      "b_proj": 103.63
+      "a_proj": 88.02,
+      "b_proj": 101.88
     }
   ],
   "prev_final": {
