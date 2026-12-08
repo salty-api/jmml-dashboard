@@ -1,95 +1,95 @@
 {
   "year": 2026,
-  "week": 13,
-  "updated": "2026-12-06 21:56 PT",
+  "week": 14,
+  "updated": "2026-12-08 03:41 PT",
   "games": [
     {
-      "a": "Cock",
-      "b": "Pierson",
-      "a_pts": 70.6,
-      "b_pts": 78.2,
-      "a_proj": 91.85,
-      "b_proj": 88.9
-    },
-    {
-      "a": "Riley",
+      "a": "Pierson",
       "b": "Shep",
-      "a_pts": 116.98,
-      "b_pts": 99.2,
-      "a_proj": 116.98,
-      "b_proj": 120.17
+      "a_pts": 0.0,
+      "b_pts": 0.0,
+      "a_proj": 106.27,
+      "b_proj": 97.39
     },
     {
-      "a": "Salty",
-      "b": "T-How",
-      "a_pts": 80.0,
-      "b_pts": 97.32,
-      "a_proj": 80.0,
-      "b_proj": 97.32
+      "a": "T-How",
+      "b": "Cock",
+      "a_pts": 0.0,
+      "b_pts": 0.0,
+      "a_proj": 97.1,
+      "b_proj": 60.2
     },
     {
-      "a": "Buser",
-      "b": "Ewert",
-      "a_pts": 83.68,
-      "b_pts": 83.96,
-      "a_proj": 83.68,
-      "b_proj": 83.96
+      "a": "Ewert",
+      "b": "Riley",
+      "a_pts": 0.0,
+      "b_pts": 0.0,
+      "a_proj": 87.78,
+      "b_proj": 106.41
     },
     {
-      "a": "Tayski",
-      "b": "Rooney/Jackson",
-      "a_pts": 89.96,
-      "b_pts": 71.52,
-      "a_proj": 89.96,
-      "b_proj": 100.42
+      "a": "Rooney/Jackson",
+      "b": "Salty",
+      "a_pts": 0.0,
+      "b_pts": 0.0,
+      "a_proj": 117.27,
+      "b_proj": 110.48
+    },
+    {
+      "a": "Hudspeath",
+      "b": "Buser",
+      "a_pts": 0.0,
+      "b_pts": 0.0,
+      "a_proj": 87.84,
+      "b_proj": 100.53
     },
     {
       "a": "KnardDawg",
-      "b": "Hudspeath",
-      "a_pts": 107.36,
-      "b_pts": 92.04,
-      "a_proj": 107.36,
-      "b_proj": 108.79
+      "b": "Tayski",
+      "a_pts": 0.0,
+      "b_pts": 0.0,
+      "a_proj": 93.15,
+      "b_proj": 96.42
     }
   ],
   "prev_final": {
-    "week": 12,
+    "week": 13,
     "games": [
       {
-        "a": "Pierson",
-        "b": "Riley",
-        "a_pts": 112.9,
-        "b_pts": 109.14
-      },
-      {
         "a": "Cock",
-        "b": "Salty",
-        "a_pts": 70.86,
-        "b_pts": 156.1
+        "b": "Pierson",
+        "a_pts": 85.1,
+        "b_pts": 82.1
       },
       {
-        "a": "Shep",
-        "b": "Buser",
-        "a_pts": 133.96,
-        "b_pts": 103.04
+        "a": "Riley",
+        "b": "Shep",
+        "a_pts": 116.98,
+        "b_pts": 103.4
       },
       {
-        "a": "T-How",
-        "b": "Tayski",
-        "a_pts": 82.44,
-        "b_pts": 107.32
+        "a": "Salty",
+        "b": "T-How",
+        "a_pts": 80.0,
+        "b_pts": 97.32
       },
       {
-        "a": "Ewert",
-        "b": "KnardDawg",
-        "a_pts": 84.92,
-        "b_pts": 100.3
+        "a": "Buser",
+        "b": "Ewert",
+        "a_pts": 83.68,
+        "b_pts": 83.96
       },
       {
-        "a": "Rooney/Jackson",
+        "a": "Tayski",
+        "b": "Rooney/Jackson",
+        "a_pts": 89.96,
+        "b_pts": 104.12
+      },
+      {
+        "a": "KnardDawg",
         "b": "Hudspeath",
-        "a_pts": 175.44,
-        "b_pts": 155.54
+        "a_pts": 107.36,
+        "b_pts": 110.44
       }
     ]
   },
@@ -175,39 +175,50 @@
           "b_pts": 155.54
         }
       ]
+    },
+    {
+      "week": 13,
+      "games": [
+        {
+          "a": "Cock",
+          "b": "Pierson",
+          "a_pts": 85.1,
+          "b_pts": 82.1
+        },
+        {
+          "a": "Riley",
+          "b": "Shep",
+          "a_pts": 116.98,
+          "b_pts": 103.4
+        },
+        {
+          "a": "Salty",
+          "b": "T-How",
+          "a_pts": 80.0,
+          "b_pts": 97.32
+        },
+        {
+          "a": "Buser",
+          "b": "Ewert",
+          "a_pts": 83.68,
+          "b_pts": 83.96
+        },
+        {
+          "a": "Tayski",
+          "b": "Rooney/Jackson",
+          "a_pts": 89.96,
+          "b_pts": 104.12
+        },
+        {
+          "a": "KnardDawg",
+          "b": "Hudspeath",
+          "a_pts": 107.36,
+          "b_pts": 110.44
+        }
+      ]
     }
   ],
   "schedule": [
-    {
-      "week": 13,
-      "a": "Cock",
-      "b": "Pierson"
-    },
-    {
-      "week": 13,
-      "a": "Riley",
-      "b": "Shep"
-    },
-    {
-      "week": 13,
-      "a": "Salty",
-      "b": "T-How"
-    },
-    {
-      "week": 13,
-      "a": "Buser",
-      "b": "Ewert"
-    },
-    {
-      "week": 13,
-      "a": "Tayski",
-      "b": "Rooney/Jackson"
-    },
-    {
-      "week": 13,
-      "a": "KnardDawg",
-      "b": "Hudspeath"
-    },
     {
       "week": 14,
       "a": "Pierson",
