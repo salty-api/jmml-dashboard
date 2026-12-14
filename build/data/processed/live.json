@@ -1,15 +1,15 @@
 {
   "year": 2026,
   "week": 14,
-  "updated": "2026-12-13 16:26 PT",
+  "updated": "2026-12-13 16:41 PT",
   "games": [
     {
       "a": "Pierson",
       "b": "Shep",
       "a_pts": 90.84,
       "b_pts": 118.62,
-      "a_proj": 101.32,
-      "b_proj": 138.5
+      "a_proj": 101.02,
+      "b_proj": 137.95
     },
     {
       "a": "T-How",
@@ -17,7 +17,7 @@
       "a_pts": 109.44,
       "b_pts": 79.64,
       "a_proj": 109.44,
-      "b_proj": 93.77
+      "b_proj": 93.45
     },
     {
       "a": "Ewert",
@@ -25,14 +25,14 @@
       "a_pts": 97.2,
       "b_pts": 76.94,
       "a_proj": 112.59,
-      "b_proj": 83.44
+      "b_proj": 83.07
     },
     {
       "a": "Rooney/Jackson",
       "b": "Salty",
       "a_pts": 95.36,
       "b_pts": 107.06,
-      "a_proj": 113.38,
+      "a_proj": 113.07,
       "b_proj": 118.22
     },
     {
