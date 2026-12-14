@@ -1,23 +1,23 @@
 {
   "year": 2026,
   "week": 14,
-  "updated": "2026-12-13 19:41 PT",
+  "updated": "2026-12-13 19:56 PT",
   "games": [
     {
       "a": "Pierson",
       "b": "Shep",
       "a_pts": 103.94,
       "b_pts": 118.62,
-      "a_proj": 107.21,
+      "a_proj": 106.49,
       "b_proj": 137.95
     },
     {
       "a": "T-How",
       "b": "Cock",
       "a_pts": 109.44,
-      "b_pts": 93.84,
+      "b_pts": 95.24,
       "a_proj": 109.44,
-      "b_proj": 98.27
+      "b_proj": 98.69
     },
     {
       "a": "Ewert",
@@ -32,7 +32,7 @@
       "b": "Salty",
       "a_pts": 105.06,
       "b_pts": 107.06,
-      "a_proj": 114.75,
+      "a_proj": 113.92,
       "b_proj": 118.22
     },
     {
@@ -40,16 +40,16 @@
       "b": "Buser",
       "a_pts": 80.38,
       "b_pts": 91.86,
-      "a_proj": 87.59,
-      "b_proj": 122.69
+      "a_proj": 86.0,
+      "b_proj": 121.33
     },
     {
       "a": "KnardDawg",
       "b": "Tayski",
-      "a_pts": 79.88,
-      "b_pts": 95.38,
-      "a_proj": 94.18,
-      "b_proj": 105.85
+      "a_pts": 80.88,
+      "b_pts": 106.68,
+      "a_proj": 93.83,
+      "b_proj": 114.84
     }
   ],
   "prev_final": {
