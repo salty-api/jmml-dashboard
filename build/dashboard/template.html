@@ -1523,7 +1523,7 @@ function renderOwner() {
 
   // Finish chart
   destroyChart('owner-finish');
-  const finSeasons = seasons.filter(s => s.finish != null);
+  const finSeasons = seasons.filter(s => s.finish != null || (PAID_YEARS.has(s.season) && s.reg_season_finish));  // in-progress season shows its regular-season finish only
   const years = finSeasons.map(s => s.season);
   chartInstances['owner-finish'] = new Chart(document.getElementById('owner-finish'), {
     type: 'line',
