@@ -1553,6 +1553,20 @@ function renderOwner() {
       backgroundColor: pSeasons.map(s => s.profit >= 0 ? '#4ade80aa' : '#f87171aa'),
       borderRadius: 2,
     }]},
+    plugins: [{ // break-even seasons ($0 profit) have no bar height, so mark them with a gray tick and label
+      id: 'zeroMarks',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart, m = chart.getDatasetMeta(0), y0 = chart.scales.y.getPixelForValue(0);
+        ctx.save(); ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center'; ctx.font = '10px sans-serif';
+        m.data.forEach((bar, i) => {
+          if (chart.data.datasets[0].data[i] !== 0) return;
+          const w = bar.width || 20;
+          ctx.fillRect(bar.x - w / 2, y0 - 1.5, w, 3);
+          ctx.fillText('$0', bar.x, y0 - 8);
+        });
+        ctx.restore();
+      },
+    }],
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => fmtUsd(ctx.raw) } } },
