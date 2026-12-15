@@ -73,7 +73,8 @@ if missing:
 out = []
 for h, a in games:
     pair = frozenset((owner[h['teamId']], owner[a['teamId']]))
-    if pair not in sched: degrade(f"ESPN pairing {sorted(pair)} not in sheet schedule for week {week}")
+    # playoff weeks: the sheet leaves opponents blank until the bracket is entered, so only check when it has a schedule
+    if sched and pair not in sched: degrade(f"ESPN pairing {sorted(pair)} not in sheet schedule for week {week}")
     out.append({'a': owner[h['teamId']], 'b': owner[a['teamId']],
                 'a_pts': round(h.get('totalPointsLive', h.get('totalPoints', 0)), 2),
                 'b_pts': round(a.get('totalPointsLive', a.get('totalPoints', 0)), 2),

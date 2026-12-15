@@ -16,9 +16,12 @@ live = new.get('live') or {}
 games = live.get('games', [])
 if live.get('year') != YEAR: errs.append(f"live year is {live.get('year')}, expected {YEAR}")
 if not 1 <= (live.get('week') or 0) <= 18: errs.append(f"live week out of range: {live.get('week')}")
-if len(games) != 6: errs.append(f"expected 6 live games, found {len(games)}")
+playoffs = (live.get('week') or 0) >= 15   # fewer games (byes, eliminated teams) in the playoff weeks
+if not playoffs and len(games) != 6: errs.append(f"expected 6 live games, found {len(games)}")
 in_games = [o for g in games for o in (g['a'], g['b'])]
-if sorted(in_games) != sorted(owners26): errs.append(f"live games do not cover each owner exactly once: {sorted(in_games)}")
+if playoffs:
+    if len(in_games) != len(set(in_games)) or not set(in_games) <= set(owners26): errs.append(f"playoff live games repeat or include unknown owners: {sorted(in_games)}")
+elif sorted(in_games) != sorted(owners26): errs.append(f"live games do not cover each owner exactly once: {sorted(in_games)}")
 
 # never publish a dataset that lost rows vs. what is live now
 try:
