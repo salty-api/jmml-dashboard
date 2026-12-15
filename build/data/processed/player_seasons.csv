@@ -10,7 +10,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2022,49ers D/ST,-16025,D/ST,SF,Tayski,Joshua Tree,5,153,Tayski,Joshua Tree,D/ST,DRAFT,167.0,9.8
 2023,49ers D/ST,-16025,D/ST,SF,Tayski,Philly Cheesteakaways,3,84,Salty,Soggy Fruit Pu kas,D/ST,TRADE,145.0,8.5
 2024,49ers D/ST,-16025,D/ST,SF,Pierson,Blizzard Boys,1,107,,,,,90.0,5.3
-2026,49ers D/ST,-16025,D/ST,SF,,,,,Buser,LaPorta Potties,Bench,ADD,112.0,8.6
+2026,49ers D/ST,-16025,D/ST,SF,,,,,Buser,LaPorta Potties,D/ST,ADD,112.0,8.6
 2019,A.J. Brown,4047646,WR,TEN,,,,,Salty,Chubbruckers !,WR,ADD,165.1,10.3
 2020,A.J. Brown,4047646,WR,TEN,Pierson,Harry Kelce Holy Cow!,25,58,Pierson,Harry Kelce Holy Cow!,WR,DRAFT,177.5,12.7
 2021,A.J. Brown,4047646,WR,TEN,Fellows,Gallman Sachs,32,36,Fellows,Gallman Sachs,Bench,DRAFT,117.9,9.1
@@ -80,7 +80,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2019,Adam Vinatieri,1097,K,IND,Shep,Brandin Cooks  Briskets,1,121,,,,,79.0,6.6
 2024,Adonai Mitchell,4597500,WR,IND,Shep,Bhola Breece's Storm Surge,1,154,,,,,30.8,1.8
 2025,Adonai Mitchell,4597500,WR,NYJ,,,,,Buser,Drake Frites,Bench,ADD,71.4,4.5
-2026,Adonai Mitchell,4597500,WR,NYJ,,,,,Salty,P-U Later,Bench,ADD,72.5,8.1
+2026,Adonai Mitchell,4597500,WR,NYJ,,,,,Salty,P-U Later,WR,ADD,72.5,8.1
 2011,Adrian Peterson,10452,RB,MIN,Fellows,Yo Adrian!,70,2,Fellows,Yo Adrian!,Bench,,189.2,15.8
 2012,Adrian Peterson,10452,RB,MIN,Riley,The Stache of the Walrus,36,29,Riley,The Stache of the Walrus,RB,,307.4,19.2
 2013,Adrian Peterson,10452,RB,MIN,Hudspeath,Cutler's Year,63,1,Hudspeath,Cutler's Year,RB,,203.7,14.6
@@ -178,7 +178,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2017,Ameer Abdullah,2576336,RB,DET,Riley,Mark My Words,22,79,,,,,99.4,7.1
 2022,Ameer Abdullah,2576336,RB,LV,,,,,Tayski,Joshua Tree,Bench,ADD,29.1,1.7
 2024,Ameer Abdullah,2576336,RB,LV,,,,,KnardDawg,NoMoore 4KDrought,Bench,ADD,85.2,5.3
-2026,Ameer Abdullah,2576336,RB,JAX,,,,,Ewert,FeBreece,Bench,ADD,25.4,2.1
+2026,Ameer Abdullah,2576336,RB,JAX,,,,,Ewert,FeBreece,Bench,ADD,25.4,2.0
 2021,Amon-Ra St. Brown,4374302,WR,DET,,,,,Rooney/Jackson,C.H. Allen Robinson,WR,ADD,137.3,8.6
 2022,Amon-Ra St. Brown,4374302,WR,DET,Hudspeath,Hocken A Lung,13,16,Hudspeath,Hocken A Lung,WR,DRAFT,161.6,10.1
 2023,Amon-Ra St. Brown,4374302,WR,DET,T-How,The Breakfast Buddies,46,22,T-How,The Breakfast Buddies,WR,DRAFT,211.9,13.2
@@ -228,7 +228,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2020,Anthony Miller,3050487,WR,CHI,Hudspeath,The Big Ertz,1,164,,,,,59.7,3.7
 2023,Anthony Richardson,4429084,QB,IND,Shep,Warm Caesars,2,119,,,,,72.7,18.2
 2024,Anthony Richardson,4429084,QB,IND,Ewert,Whiteout,11,12,Buser,Hurricane Andrews,Bench,ADD,162.4,14.8
-2026,Anthony Richardson Sr.,4429084,QB,IND,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,Bench,ADD,44.3,8.9
+2026,Anthony Richardson Sr.,4429084,QB,IND,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,QB,ADD,44.3,8.9
 2015,Antonio Andrews,17105,RB,TEN,,,,,Tayski,Late Nite LeSean,Bench,,91.0,6.5
 2011,Antonio Brown,13934,WR,PIT,,,,,Guckien,The McRB is back!,WR,,132.9,8.3
 2012,Antonio Brown,13934,WR,PIT,Hudspeath,Cutler's Year,8,96,Hudspeath,Cutler's Year,Bench,,105.1,8.1
@@ -305,7 +305,6 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2021,Bears D/ST,-16003,D/ST,CHI,,,,,T-How,ODell Technologies,Bench,ADD,114.0,6.7
 2023,Bears D/ST,-16003,D/ST,CHI,,,,,Buser,Wings and Three Rings,D/ST,ADD,126.0,7.4
 2024,Bears D/ST,-16003,D/ST,CHI,Tayski,WeisFire,2,112,,,,,126.0,7.4
-2026,Bears D/ST,-16003,D/ST,CHI,,,,,Salty,P-U Later,D/ST,ADD,107.0,8.2
 2011,Ben Roethlisberger,5536,QB,PIT,Cock,It's My Vick In a Box!,14,39,Cock,It's My Vick In a Box!,QB,,216.1,14.4
 2012,Ben Roethlisberger,5536,QB,PIT,Shep,Rexual Feeling,2,116,Shep,Rexual Feeling,QB,,223.8,17.2
 2013,Ben Roethlisberger,5536,QB,PIT,Tayski,Bunch of Csonka,2,107,Pierson,Mark van LickMyCornHole,QB,,258.8,16.2
@@ -348,7 +347,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2014,Bernard Pierce,14891,RB,JAX,Cock,j.c. livin,9,57,,,,,47.9,3.0
 2012,Bernard Scott,12724,RB,CIN,Rooney/Jackson,BaughwitdaBaugh .,2,161,,,,,3.5,1.8
 2025,Bhayshul Tuten,4882093,RB,JAX,Buser,Drake Frites,3,159,,,,,83.6,5.6
-2026,Bhayshul Tuten,4882093,RB,JAX,Buser,LaPorta Potties,19,51,Buser,LaPorta Potties,FLEX,DRAFT,145.3,14.5
+2026,Bhayshul Tuten,4882093,RB,JAX,Buser,LaPorta Potties,19,51,Buser,LaPorta Potties,RB,DRAFT,159.2,14.5
 2023,Bijan Robinson,4430807,RB,ATL,KnardDawg,Darius Slay Jays,57,5,KnardDawg,Darius Slay Jays,RB,DRAFT,188.3,11.1
 2024,Bijan Robinson,4430807,RB,ATL,KnardDawg,NoMoore 4KDrought,64,3,Buser,Hurricane Andrews,FLEX,TRADE,280.7,16.5
 2025,Bijan Robinson,4430807,RB,ATL,Pierson,Bijon Mustard,60,8,Pierson,Bijon Mustard,RB,DRAFT,331.3,19.5
@@ -462,7 +461,6 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2012,Brent Celek,10605,TE,PHI,Buser,Yes We Cam(den) ....Cutler,1,144,,,,,72.4,4.8
 2013,Brent Celek,10605,TE,PHI,,,,,Salty,Goings South,TE,,84.2,5.3
 2025,Brenton Strange,4430539,TE,JAX,,,,,Buser,Drake Frites,TE,ADD,95.0,7.9
-2026,Brenton Strange,4430539,TE,JAX,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,TE,ADD,75.9,6.9
 2015,Breshad Perriman,2972460,WR,BAL,Riley,Fighting Tots,0,150,,,,,,0.0
 2019,Breshad Perriman,2972460,WR,TB,,,,,Pierson,Buffa Lamar’s,FLEX,ADD,102.1,7.3
 2020,Breshad Perriman,2972460,WR,NYJ,Hudspeath,The Big Ertz,1,130,,,,,69.1,5.8
@@ -481,7 +479,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2026,Brian Robinson Jr.,4241474,RB,ATL,Tayski,Weis Cookin Rice,1,154,Pierson,Fart and Dart to IR,IR,ADD,50.6,8.4
 2024,Brian Thomas Jr.,4432773,WR,JAX,Buser,Hurricane Andrews,9,121,KnardDawg,NoMoore 4KDrought,Bench,TRADE,197.0,11.6
 2025,Brian Thomas Jr.,4432773,WR,JAX,KnardDawg,Je Ne Saquon,48,15,KnardDawg,Je Ne Saquon,FLEX,DRAFT,114.8,8.2
-2026,Brian Thomas Jr.,4432773,WR,JAX,T-How,Silent But Dowdle,3,106,,,,,42.6,3.6
+2026,Brian Thomas Jr.,4432773,WR,JAX,T-How,Silent But Dowdle,3,106,,,,,44.1,3.4
 2024,Brock Bowers,4432665,TE,LV,KnardDawg,NoMoore 4KDrought,2,98,KnardDawg,NoMoore 4KDrought,TE,DRAFT,150.7,8.9
 2025,Brock Bowers,4432665,TE,LV,Salty,Eiffel Bowers,28,12,Salty,Eiffel Bowers,TE,DRAFT,144.2,12.0
 2026,Brock Bowers,4432665,TE,LV,Salty,P-U Later,42,20,Salty,P-U Later,TE,DRAFT,131.8,14.6
@@ -556,11 +554,11 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,C.J. Stroud,4432577,QB,HOU,,,,,Tayski,Philly Cheesteakaways,QB,ADD,275.0,18.3
 2024,C.J. Stroud,4432577,QB,HOU,Shep,Bhola Breece's Storm Surge,14,54,Shep,Bhola Breece's Storm Surge,QB,DRAFT,220.4,13.0
 2025,C.J. Stroud,4432577,QB,HOU,,,,,Cock,Coch_Au Vin,Bench,ADD,208.5,14.9
-2026,C.J. Stroud,4432577,QB,HOU,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,QB,ADD,254.6,19.6
+2026,C.J. Stroud,4432577,QB,HOU,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,Bench,ADD,254.6,19.6
 2018,C.J. Uzomah,2574576,TE,CIN,,,,,Pierson,Buddha Boys,Bench,ADD,61.9,3.9
 2023,Cade Otton,4243331,TE,TB,,,,,KnardDawg,Darius Slay Jays,TE,ADD,69.5,4.1
 2024,Cade Otton,4243331,TE,TB,,,,,Hudspeath,Caleb's Year,TE,ADD,81.6,5.8
-2026,Cade Otton,4243331,TE,TB,,,,,Hudspeath,Pile of Monangai,TE,ADD,67.2,5.2
+2026,Cade Otton,4243331,TE,TB,,,,,Hudspeath,Pile of Monangai,Bench,ADD,67.2,5.2
 2015,Cairo Santos,17427,K,KC,,,,,Tayski,Late Nite LeSean,K,,145.1,9.1
 2017,Cairo Santos,17427,K,NYJ,Pierson,Aaron It to IR,1,189,,,,,26.0,5.2
 2023,Cairo Santos,17427,K,CHI,Hudspeath,Chasing,1,174,,,,,164.6,9.7
@@ -590,7 +588,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Cam Akers,4240021,RB,MIN,Salty,Soggy Fruit Pu kas,11,49,,,,,35.7,5.1
 2024,Cam Akers,4240021,RB,MIN,,,,,Cock,Chase'n Purdy Big Twisters,Bench,TRADE,79.2,4.7
 2025,Cam Little,4686361,K,JAX,Riley,Louis Suitton,1,164,Cock,Coch_Au Vin,K,ADD,174.9,10.3
-2026,Cam Little,4686361,K,JAX,Buser,LaPorta Potties,1,112,Salty,P-U Later,K,ADD,139.3,11.6
+2026,Cam Little,4686361,K,JAX,Buser,LaPorta Potties,1,112,Salty,P-U Later,K,ADD,147.3,11.3
 2011,Cam Newton,13994,QB,CAR,,,,,Buser,Yes We  Cam,QB,,369.3,23.1
 2012,Cam Newton,13994,QB,CAR,Buser,Yes We Cam(den) ....Cutler,37,32,Buser,Yes We Cam(den) ....Cutler,QB,,323.5,20.2
 2013,Cam Newton,13994,QB,CAR,Cock,Alstott's Ascot,25,25,Cock,Alstott's Ascot,QB,,297.7,18.6
@@ -657,7 +655,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,CeeDee Lamb,4241389,WR,DAL,Shep,Warm Caesars,39,8,Shep,Warm Caesars,WR,DRAFT,268.2,15.8
 2024,CeeDee Lamb,4241389,WR,DAL,Buser,Hurricane Andrews,60,7,Buser,Hurricane Andrews,Bench,DRAFT,162.4,10.8
 2025,CeeDee Lamb,4241389,WR,DAL,KnardDawg,Je Ne Saquon,50,10,KnardDawg,Je Ne Saquon,WR,DRAFT,163.4,11.7
-2026,CeeDee Lamb,4241389,WR,DAL,Hudspeath,Pile of Monangai,52,24,Hudspeath,Pile of Monangai,Bench,DRAFT,243.5,18.7
+2026,CeeDee Lamb,4241389,WR,DAL,Hudspeath,Pile of Monangai,52,24,Hudspeath,Pile of Monangai,FLEX,DRAFT,243.5,18.7
 2011,Chad Ochocinco,2584,WR,NE,Fellows,Yo Adrian!,7,98,,,,,33.6,2.4
 2024,Chad Ryland,4363538,K,ARI,,,,,Cock,Chase'n Purdy Big Twisters,K,ADD,134.4,10.3
 2015,Chandler Catanzaro,16976,K,ARI,,,,,KnardDawg,All AmeriKins,K,,143.0,8.9
@@ -725,7 +723,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2022,Chris Boswell,17372,K,PIT,,,,,Riley,Lamarlboro Lights,K,ADD,96.5,8.0
 2024,Chris Boswell,17372,K,PIT,,,,,T-How,Hurtswaves,K,ADD,198.8,11.7
 2025,Chris Boswell,17372,K,PIT,Cock,Coch_Au Vin,1,161,,,,,158.7,9.3
-2026,Chris Boswell,17372,K,PIT,,,,,Buser,LaPorta Potties,K,ADD,123.6,10.3
+2026,Chris Boswell,17372,K,PIT,,,,,Buser,LaPorta Potties,K,ADD,135.8,10.4
 2018,Chris Carson,3919596,RB,SEA,Shep,Saint Patricks Day II,9,97,Shep,Saint Patricks Day II,FLEX,DRAFT,181.4,13.0
 2019,Chris Carson,3919596,RB,SEA,Salty,Chubbruckers !,35,36,Salty,Chubbruckers !,Bench,DRAFT,195.6,13.0
 2020,Chris Carson,3919596,RB,SEA,Hudspeath,The Big Ertz,38,47,Hudspeath,The Big Ertz,RB,DRAFT,150.8,12.6
@@ -794,7 +792,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Christian Watson,4248528,WR,GB,Buser,Wings and Three Rings,22,52,Buser,Wings and Three Rings,IR,DRAFT,73.3,7.3
 2024,Christian Watson,4248528,WR,GB,Tayski,WeisFire,8,88,Tayski,WeisFire,IR,DRAFT,76.3,5.1
 2025,Christian Watson,4248528,WR,GB,,,,,Hudspeath,CamemBear Down,Bench,TRADE,114.9,11.5
-2026,Christian Watson,4248528,WR,GB,Rooney/Jackson,Stop and Smell Zay Flowers,10,77,Rooney/Jackson,Stop and Smell Zay Flowers,FLEX,DRAFT,204.2,15.7
+2026,Christian Watson,4248528,WR,GB,Rooney/Jackson,Stop and Smell Zay Flowers,10,77,Rooney/Jackson,Stop and Smell Zay Flowers,WR,DRAFT,204.2,15.7
 2013,Christine Michael,15855,RB,SEA,Buser,Gag On My Woodhead,1,160,,,,,7.9,2.6
 2014,Christine Michael,15855,RB,SEA,Riley,Praters Gonna Prate,1,120,,,,,18.7,18.7
 2015,Christine Michael,15855,RB,SEA,Riley,Fighting Tots,0,115,Hudspeath,Cutler's Year,Bench,,25.9,3.2
@@ -845,7 +843,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2022,Commanders D/ST,-16028,D/ST,WSH,,,,,Rooney/Jackson,Christian McCoughrey,D/ST,ADD,127.0,7.5
 2023,Commanders D/ST,-16028,D/ST,WSH,Rooney/Jackson,Pizzay Express,2,123,,,,,71.0,4.2
 2024,Commanders D/ST,-16028,D/ST,WSH,,,,,Tayski,WeisFire,D/ST,ADD,94.0,5.5
-2026,Commanders D/ST,-16028,D/ST,WSH,,,,,Pierson,Fart and Dart to IR,Bench,ADD,84.0,6.5
+2026,Commanders D/ST,-16028,D/ST,WSH,,,,,Pierson,Fart and Dart to IR,D/ST,ADD,84.0,6.5
 2012,Connor Barth,11737,K,TB,,,,,Fellows,Ken Whiz-in-cunt,K,,146.0,9.7
 2017,Cooper Kupp,2977187,WR,LAR,,,,,Shep,Suburban Kings,WR,,114.9,7.7
 2018,Cooper Kupp,2977187,WR,LAR,Shep,Saint Patricks Day II,5,107,,,,,95.1,11.9
@@ -935,7 +933,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,DK Metcalf,4047650,WR,SEA,Hudspeath,Chasing,28,17,Rooney/Jackson,Pizzay Express,WR,TRADE,159.4,10.0
 2024,DK Metcalf,4047650,WR,PIT,Pierson,Blizzard Boys,26,32,Tayski,WeisFire,WR,TRADE,125.2,8.3
 2025,DK Metcalf,4047650,WR,PIT,T-How,Oui How,15,68,T-How,Oui How,FLEX,DRAFT,157.7,10.5
-2026,DK Metcalf,4047650,WR,PIT,KnardDawg,Spoiled Egbukas,5,70,KnardDawg,Spoiled Egbukas,WR,DRAFT,95.5,8.0
+2026,DK Metcalf,4047650,WR,PIT,KnardDawg,Spoiled Egbukas,5,70,KnardDawg,Spoiled Egbukas,WR,DRAFT,106.1,8.2
 2019,DaeSean Hamilton,3057987,WR,DEN,KnardDawg,Courtland Sutton’s Garage,1,189,,,,,35.7,2.2
 2016,Dak Prescott,2577417,QB,DAL,,,,,Fellows,Dak to Dak Jacks,QB,,286.9,17.9
 2017,Dak Prescott,2577417,QB,DAL,Salty,Mixon It Up,2,77,Salty,Mixon It Up,QB,,260.7,16.3
@@ -1213,7 +1211,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2013,Dennis Johnson,16495,RB,HOU,,,,,Tayski,Bunch of Csonka,Bench,,22.9,2.9
 2012,Dennis Pitta,13231,TE,BAL,,,,,KnardDawg,For Shurmur,Bench,,108.9,6.8
 2014,Dennis Pitta,13231,TE,BAL,Cock,j.c. livin,1,138,,,,,12.5,0.8
-2026,Denzel Boston,4832800,WR,CLE,,,,,Pierson,Fart and Dart to IR,WR,TRADE,93.4,7.8
+2026,Denzel Boston,4832800,WR,CLE,,,,,Pierson,Fart and Dart to IR,Bench,TRADE,93.4,7.8
 2020,Denzel Mims,4035403,WR,NYJ,,,,,Hudspeath,The Big Ertz,Bench,ADD,37.7,4.2
 2023,Deon Jackson,4240455,RB,NYG,Shep,Warm Caesars,3,140,,,,,-1.0,-0.2
 2015,Derek Carr,16757,QB,LV,,,,,Rooney/Jackson,Super Bowl 4 Stafford's Baby,QB,,271.3,17.0
@@ -1665,7 +1663,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,J.K. Dobbins,4241985,RB,BAL,Buser,Wings and Three Rings,14,81,,,,,9.7,9.7
 2024,J.K. Dobbins,4241985,RB,LAC,Buser,Hurricane Andrews,3,139,KnardDawg,NoMoore 4KDrought,IR,TRADE,159.8,12.3
 2025,J.K. Dobbins,4241985,RB,DEN,KnardDawg,Je Ne Saquon,8,81,KnardDawg,Je Ne Saquon,IR,DRAFT,110.4,11.0
-2026,J.K. Dobbins,4241985,RB,JAX,Rooney/Jackson,Stop and Smell Zay Flowers,4,105,,,,,58.0,5.8
+2026,J.K. Dobbins,4241985,RB,JAX,Rooney/Jackson,Stop and Smell Zay Flowers,4,105,,,,,68.7,6.2
 2026,Ja'Kobi Lane,4870847,WR,BAL,Ewert,FeBreece,1,172,,,,,30.5,3.4
 2024,Ja'Lynn Polk,4430637,WR,NE,Shep,Bhola Breece's Storm Surge,1,175,,,,,20.7,1.4
 2021,Ja'Marr Chase,4362628,WR,CIN,T-How,ODell Technologies,6,86,T-How,ODell Technologies,FLEX,DRAFT,223.6,13.2
@@ -1704,13 +1702,13 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2022,Jaguars D/ST,-16030,D/ST,JAX,,,,,Buser,Swisher Swifts,Bench,ADD,143.0,8.4
 2023,Jaguars D/ST,-16030,D/ST,JAX,,,,,Hudspeath,Chasing,D/ST,ADD,126.0,7.4
 2025,Jaguars D/ST,-16030,D/ST,JAX,,,,,Riley,Louis Suitton,D/ST,ADD,148.0,8.7
-2026,Jaguars D/ST,-16030,D/ST,JAX,Salty,P-U Later,1,158,Shep,Ashton Scenty's Stank Tank,D/ST,ADD,86.0,7.2
+2026,Jaguars D/ST,-16030,D/ST,JAX,Salty,P-U Later,1,158,Shep,Ashton Scenty's Stank Tank,D/ST,ADD,95.0,7.3
 2022,Jahan Dotson,4361409,WR,WSH,KnardDawg,Diggs and Cigs,1,165,,,,,95.6,7.4
 2023,Jahan Dotson,4361409,WR,WSH,Salty,Soggy Fruit Pu kas,10,94,,,,,75.8,4.5
 2023,Jahmyr Gibbs,4429795,RB,DET,Ewert,Martha's Cream PIs,46,39,Ewert,Martha's Cream PIs,RB,DRAFT,190.1,12.7
 2024,Jahmyr Gibbs,4429795,RB,DET,Rooney/Jackson,Mahomes Flooded,42,4,Rooney/Jackson,Mahomes Flooded,RB,DRAFT,310.9,18.3
 2025,Jahmyr Gibbs,4429795,RB,DET,Cock,Coch_Au Vin,61,9,Cock,Coch_Au Vin,FLEX,DRAFT,328.4,19.3
-2026,Jahmyr Gibbs,4429795,RB,DET,Rooney/Jackson,Stop and Smell Zay Flowers,70,1,Rooney/Jackson,Stop and Smell Zay Flowers,IR,DRAFT,325.4,27.1
+2026,Jahmyr Gibbs,4429795,RB,DET,Rooney/Jackson,Stop and Smell Zay Flowers,70,1,Rooney/Jackson,Stop and Smell Zay Flowers,FLEX,DRAFT,325.4,27.1
 2011,Jahvid Best,13205,RB,DET,Shep,Show me your TDs,14,47,,,,,85.7,14.3
 2012,Jahvid Best,13205,RB,DET,Cock,All You Need is Lovie,3,109,Riley,The Stache of the Walrus,Bench,,0,0.0
 2011,Jake Ballard,13530,TE,NYG,,,,,KnardDawg,Tat Five,Bench,,84.4,6.0
@@ -1741,10 +1739,10 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Jakobi Meyers,3916433,WR,LV,Ewert,Martha's Cream PIs,2,153,Ewert,Martha's Cream PIs,Bench,DRAFT,147.6,9.2
 2024,Jakobi Meyers,3916433,WR,LV,Rooney/Jackson,Mahomes Flooded,1,138,Buser,Hurricane Andrews,WR,ADD,131.0,8.7
 2025,Jakobi Meyers,3916433,WR,JAX,Pierson,Bijon Mustard,6,106,Pierson,Bijon Mustard,WR,DRAFT,138.3,8.6
-2026,Jakobi Meyers,3916433,WR,JAX,Shep,Ashton Scenty's Stank Tank,1,170,Shep,Ashton Scenty's Stank Tank,Bench,DRAFT,99.8,8.3
+2026,Jakobi Meyers,3916433,WR,JAX,Shep,Ashton Scenty's Stank Tank,1,170,Shep,Ashton Scenty's Stank Tank,Bench,DRAFT,119.1,9.2
 2023,Jaleel McLaughlin,4722893,RB,DEN,,,,,Tayski,Philly Cheesteakaways,Bench,ADD,75.0,4.4
 2024,Jaleel McLaughlin,4722893,RB,DEN,Salty,Puka Quakes,3,105,Salty,Puka Quakes,Bench,ADD,73.2,4.6
-2026,Jalen Coker,4695883,WR,CAR,,,,,Buser,LaPorta Potties,Bench,ADD,117.2,9.8
+2026,Jalen Coker,4695883,WR,CAR,,,,,Buser,LaPorta Potties,WR,ADD,117.2,9.8
 2020,Jalen Hurts,4040715,QB,PHI,,,,,Tayski,Boyd Rage,QB,ADD,108.4,7.2
 2021,Jalen Hurts,4040715,QB,PHI,Cock,Thielen Musk,1,123,Rooney/Jackson,C.H. Allen Robinson,QB,ADD,312.2,20.8
 2022,Jalen Hurts,4040715,QB,PHI,Salty,Lung Hurts,15,25,Salty,Lung Hurts,IR,DRAFT,378.0,25.2
@@ -1821,7 +1819,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2022,Jameson Williams,4426388,WR,DET,Rooney/Jackson,Christian McCoughrey,4,173,,,,,14.1,2.4
 2024,Jameson Williams,4426388,WR,DET,Ewert,Whiteout,3,149,Ewert,Whiteout,FLEX,DRAFT,154.2,10.3
 2025,Jameson Williams,4426388,WR,DET,Rooney/Jackson,RJ Hau Revoir,7,80,Rooney/Jackson,RJ Hau Revoir,WR,DRAFT,187.4,11.0
-2026,Jameson Williams,4426388,WR,DET,Buser,LaPorta Potties,16,60,Buser,LaPorta Potties,WR,DRAFT,158.4,12.2
+2026,Jameson Williams,4426388,WR,DET,Buser,LaPorta Potties,16,60,Buser,LaPorta Potties,Bench,DRAFT,158.4,12.2
 2016,Jamison Crowder,2576716,WR,WSH,,,,,Cock,J. Cash and The Cochslappers,WR,,130.5,8.2
 2017,Jamison Crowder,2576716,WR,WSH,Shep,Suburban Kings,9,81,KnardDawg,Armed and DangeRuss,Bench,,94.3,6.3
 2018,Jamison Crowder,2576716,WR,WSH,Buser,Allahu Ak-Nette,2,79,,,,,53.8,6.0
@@ -1889,7 +1887,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Javonte Williams,4361579,RB,DEN,Buser,Wings and Three Rings,15,66,Cock,Brainard's Chubb,FLEX,TRADE,132.2,8.3
 2024,Javonte Williams,4361579,RB,DAL,Salty,Puka Quakes,7,116,Salty,Puka Quakes,Bench,ADD,105.9,6.2
 2025,Javonte Williams,4361579,RB,DAL,Ewert,Merci Bo-coup,8,102,Ewert,Merci Bo-coup,RB,DRAFT,225.3,14.1
-2026,Javonte Williams,4361579,RB,DAL,Rooney/Jackson,Stop and Smell Zay Flowers,40,32,Rooney/Jackson,Stop and Smell Zay Flowers,Bench,DRAFT,215.3,16.6
+2026,Javonte Williams,4361579,RB,DAL,Rooney/Jackson,Stop and Smell Zay Flowers,40,32,Rooney/Jackson,Stop and Smell Zay Flowers,RB,DRAFT,215.3,16.6
 2015,Javorius Allen,2577253,RB,BAL,,,,,T-How,Umphreys McPhee,FLEX,,100.7,6.3
 2016,Javorius Allen,2577253,RB,BAL,Salty,Last Manning Standing,1,139,,,,,4.9,1.2
 2018,Javorius Allen,2577253,RB,BAL,Hudspeath,Mixon Gods,1,147,Hudspeath,Mixon Gods,Bench,DRAFT,58.6,4.2
@@ -1931,7 +1929,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Jaylen Warren,4569987,RB,PIT,Buser,Wings and Three Rings,7,114,Buser,Wings and Three Rings,Bench,DRAFT,135.4,8.0
 2024,Jaylen Warren,4569987,RB,PIT,Buser,Hurricane Andrews,9,106,Cock,Chase'n Purdy Big Twisters,FLEX,TRADE,86.1,5.7
 2025,Jaylen Warren,4569987,RB,PIT,Pierson,Bijon Mustard,19,76,Cock,Coch_Au Vin,Bench,TRADE,197.1,12.3
-2026,Jaylen Warren,4569987,RB,PIT,Shep,Ashton Scenty's Stank Tank,4,102,Shep,Ashton Scenty's Stank Tank,FLEX,DRAFT,154.1,12.8
+2026,Jaylen Warren,4569987,RB,PIT,Shep,Ashton Scenty's Stank Tank,4,102,Shep,Ashton Scenty's Stank Tank,FLEX,DRAFT,162.0,12.5
 2024,Jaylen Wright,4682745,RB,MIA,Cock,Chase'n Purdy Big Twisters,1,168,Hudspeath,Caleb's Year,RB,ADD,23.7,1.6
 2025,Jaylen Wright,4682745,RB,MIA,Shep,Jeanty d'Arc,1,162,Pierson,Bijon Mustard,Bench,ADD,45.7,4.6
 2026,Jaylen Wright,4682745,RB,MIA,,,,,KnardDawg,Spoiled Egbukas,Bench,ADD,22.8,2.1
@@ -2078,7 +2076,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Jordan Addison,4429205,WR,MIN,T-How,The Breakfast Buddies,8,118,Pierson,Library Chicks-Fil-A,Bench,TRADE,151.3,8.9
 2024,Jordan Addison,4429205,WR,MIN,Salty,Puka Quakes,2,115,Hudspeath,Caleb's Year,WR,ADD,149.5,10.0
 2025,Jordan Addison,4429205,WR,MIN,Ewert,Merci Bo-coup,4,103,Ewert,Merci Bo-coup,Bench,DRAFT,114.1,8.2
-2026,Jordan Addison,4429205,WR,MIN,T-How,Silent But Dowdle,1,141,Pierson,Fart and Dart to IR,Bench,ADD,57.0,6.3
+2026,Jordan Addison,4429205,WR,MIN,T-How,Silent But Dowdle,1,141,Pierson,Fart and Dart to IR,FLEX,ADD,57.0,6.3
 2013,Jordan Cameron,14189,TE,CLE,Shep,John David Crow,7,133,Shep,John David Crow,TE,,133.7,8.9
 2014,Jordan Cameron,14189,TE,MIA,Riley,Praters Gonna Prate,5,79,Riley,Praters Gonna Prate,Bench,,54.4,3.4
 2015,Jordan Cameron,14189,TE,MIA,Cock,The Chicago White Cochs,0,64,,,,,56.6,3.5
@@ -2137,7 +2135,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2011,Josh Brown,4680,K,LAR,T-How,Kibbles 'n Fitz,1,120,,,,,82.0,5.5
 2013,Josh Brown,4680,K,NYG,T-How,Hope U Get sypHILLIS,1,157,,,,,108.0,7.2
 2016,Josh Brown,4680,K,NYG,Hudspeath,Cutler's Year,1,176,,,,,46.0,9.2
-2026,Josh Cameron,4879194,WR,JAX,,,,,Buser,LaPorta Potties,Bench,ADD,59.7,5.0
+2026,Josh Cameron,4879194,WR,JAX,,,,,Buser,LaPorta Potties,Bench,ADD,67.1,5.2
 2011,Josh Cribbs,9270,WR,CLE,,,,,Cock,It's My Vick In a Box!,Bench,,82.3,5.1
 2017,Josh Doctson,2576019,WR,WSH,Pierson,Aaron It to IR,1,180,Fellows,Deshaun 69ers,Bench,,84.8,5.7
 2018,Josh Doctson,2576019,WR,WSH,Hudspeath,Mixon Gods,1,169,,,,,65.2,4.3
@@ -2416,7 +2414,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Kyle Pitts,4360248,TE,ATL,Hudspeath,Chasing,8,86,T-How,The Breakfast Buddies,Bench,ADD,84.3,5.0
 2024,Kyle Pitts,4360248,TE,ATL,Rooney/Jackson,Mahomes Flooded,6,75,,,,,84.2,5.0
 2025,Kyle Pitts Sr.,4360248,TE,ATL,Hudspeath,CamemBear Down,1,130,Hudspeath,CamemBear Down,Bench,DRAFT,166.8,9.8
-2026,Kyle Pitts Sr.,4360248,TE,ATL,Rooney/Jackson,Stop and Smell Zay Flowers,4,82,Rooney/Jackson,Stop and Smell Zay Flowers,Bench,DRAFT,77.6,6.0
+2026,Kyle Pitts Sr.,4360248,TE,ATL,Rooney/Jackson,Stop and Smell Zay Flowers,4,82,Rooney/Jackson,Stop and Smell Zay Flowers,TE,DRAFT,77.6,6.0
 2012,Kyle Rudolph,14054,TE,MIN,,,,,Hudspeath,Cutler's Year,Bench,,105.3,6.6
 2013,Kyle Rudolph,14054,TE,MIN,Tayski,Bunch of Csonka,8,87,,,,,49.3,6.2
 2014,Kyle Rudolph,14054,TE,MIN,Buser,Pizza Party!,6,127,,,,,35.1,2.2
@@ -2791,7 +2789,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Michael Pittman Jr.,4035687,WR,IND,Cock,Brainard's Chubb,5,100,Rooney/Jackson,Pizzay Express,Bench,TRADE,141.2,8.8
 2024,Michael Pittman Jr.,4035687,WR,IND,Shep,Bhola Breece's Storm Surge,12,48,Shep,Bhola Breece's Storm Surge,Bench,DRAFT,96.8,6.1
 2025,Michael Pittman Jr.,4035687,WR,IND,Pierson,Bijon Mustard,3,91,T-How,Oui How,Bench,TRADE,162.4,9.6
-2026,Michael Pittman Jr.,4035687,WR,PIT,Pierson,Fart and Dart to IR,5,71,,,,,17.5,3.5
+2026,Michael Pittman Jr.,4035687,WR,PIT,Pierson,Fart and Dart to IR,5,71,,,,,18.7,3.1
 2016,Michael Thomas,2976316,WR,NO,Shep,Suburban Kings II,1,181,KnardDawg,Bring tha Juice,FLEX,,163.7,10.9
 2017,Michael Thomas,2976316,WR,NO,Pierson,Aaron It to IR,59,21,Pierson,Aaron It to IR,WR,,154.5,9.7
 2018,Michael Thomas,2976316,WR,NO,Tayski,. YAHWEIS,45,21,Tayski,. YAHWEIS,WR,DRAFT,190.5,11.9
@@ -2974,7 +2972,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2022,Packers D/ST,-16009,D/ST,GB,Buser,Swisher Swifts,1,116,,,,,121.0,7.1
 2023,Packers D/ST,-16009,D/ST,GB,Pierson,Library Chicks-Fil-A,1,180,Tayski,Philly Cheesteakaways,Bench,ADD,117.0,6.9
 2024,Packers D/ST,-16009,D/ST,GB,,,,,Rooney/Jackson,Mahomes Flooded,Bench,ADD,150.0,8.8
-2026,Packers D/ST,-16009,D/ST,GB,,,,,Salty,P-U Later,Bench,ADD,94.0,7.2
+2026,Packers D/ST,-16009,D/ST,GB,,,,,Salty,P-U Later,D/ST,ADD,94.0,7.2
 2012,Panthers D/ST,-16029,D/ST,CAR,,,,,T-How,Good Luck Chuck,D/ST,,112.0,7.0
 2013,Panthers D/ST,-16029,D/ST,CAR,,,,,Hudspeath,Cutler's Year,D/ST,,193.0,12.1
 2014,Panthers D/ST,-16029,D/ST,CAR,Tayski,For-Te Pay,3,48,,,,,126.0,7.9
@@ -2989,7 +2987,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2021,Parris Campbell,3121410,WR,IND,KnardDawg,H+R Block 4 Dalvin,1,132,KnardDawg,H+R Block 4 Dalvin,IR,DRAFT,22.2,3.7
 2022,Parris Campbell,3121410,WR,NYG,,,,,Shep,JuulJuul Smith-Schuster,Bench,ADD,86.1,5.1
 2023,Parris Campbell,3121410,WR,PHI,Ewert,Martha's Cream PIs,1,160,,,,,10.4,0.9
-2026,Pat Bryant,4600981,WR,DEN,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,WR,ADD,95.3,10.6
+2026,Pat Bryant,4600981,WR,DEN,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,Bench,ADD,95.3,10.6
 2021,Pat Freiermuth,4361411,TE,PIT,KnardDawg,H+R Block 4 Dalvin,1,188,Buser,Booz Allen,Bench,ADD,91.7,5.7
 2022,Pat Freiermuth,4361411,TE,PIT,Rooney/Jackson,Christian McCoughrey,2,147,Cock,Cam-el Lights,Bench,TRADE,85.2,5.3
 2023,Pat Freiermuth,4361411,TE,PIT,Ewert,Martha's Cream PIs,5,104,T-How,The Breakfast Buddies,TE,ADD,44.8,3.7
@@ -3208,7 +3206,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Rico Dowdle,4038815,RB,DAL,,,,,Pierson,Library Chicks-Fil-A,Bench,ADD,74.5,4.7
 2024,Rico Dowdle,4038815,RB,CAR,Ewert,Whiteout,6,74,Ewert,Whiteout,RB,DRAFT,158.8,9.9
 2025,Rico Dowdle,4038815,RB,CAR,,,,,Tayski,Tour de Weis,RB,TRADE,196.8,11.6
-2026,Rico Dowdle,4038815,RB,PIT,T-How,Silent But Dowdle,2,78,T-How,Silent But Dowdle,Bench,DRAFT,53.6,6.0
+2026,Rico Dowdle,4038815,RB,PIT,T-How,Silent But Dowdle,2,78,T-How,Silent But Dowdle,Bench,DRAFT,56.6,5.7
 2013,Riley Cooper,13225,WR,PHI,,,,,Tayski,Bunch of Csonka,Bench,,137.3,8.6
 2014,Riley Cooper,13225,WR,PHI,Fellows,Dez-tiny's  Child,4,118,,,,,73.7,4.6
 2015,Rishard Matthews,15102,WR,TEN,,,,,Rooney/Jackson,Super Bowl 4 Stafford's Baby,Bench,,90.6,8.2
@@ -3362,7 +3360,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2025,Saints D/ST,-16018,D/ST,NO,,,,,Rooney/Jackson,RJ Hau Revoir,Bench,ADD,124.0,7.3
 2020,Salvon Ahmed,4243315,RB,MIA,,,,,Fellows,On The Hill,Bench,ADD,58.0,9.7
 2021,Salvon Ahmed,4243315,RB,MIA,Pierson,Brady Petroleum And Gaskin,1,190,KnardDawg,H+R Block 4 Dalvin,Bench,ADD,26.6,2.4
-2026,Salvon Ahmed,4243315,RB,CHI,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,RB,ADD,16.0,3.2
+2026,Salvon Ahmed,4243315,RB,CHI,,,,,Rooney/Jackson,Stop and Smell Zay Flowers,Bench,ADD,16.0,3.2
 2011,Sam Bradford,13197,QB,LAR,Shep,Show me your TDs,8,63,,,,,87.2,8.7
 2012,Sam Bradford,13197,QB,LAR,Shep,Rexual Feeling,1,151,Shep,Rexual Feeling,Bench,,230.8,14.4
 2013,Sam Bradford,13197,QB,LAR,Fellows,Moose Cock,3,156,,,,,118.6,16.9
@@ -3404,7 +3402,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Saquon Barkley,3929630,RB,PHI,Hudspeath,Chasing,54,25,Hudspeath,Chasing,RB,DRAFT,182.2,13.0
 2024,Saquon Barkley,3929630,RB,PHI,KnardDawg,NoMoore 4KDrought,66,13,KnardDawg,NoMoore 4KDrought,RB,DRAFT,322.3,20.1
 2025,Saquon Barkley,3929630,RB,PHI,KnardDawg,Je Ne Saquon,57,7,KnardDawg,Je Ne Saquon,RB,DRAFT,213.8,13.4
-2026,Saquon Barkley,3929630,RB,PHI,Buser,LaPorta Potties,52,14,Buser,LaPorta Potties,RB,DRAFT,98.3,8.9
+2026,Saquon Barkley,3929630,RB,PHI,Buser,LaPorta Potties,52,14,Buser,LaPorta Potties,FLEX,DRAFT,98.3,8.9
 2012,Scott Chandler,10572,TE,BUF,,,,,Cock,All You Need is Lovie,Bench,,91.1,6.1
 2014,Scott Chandler,10572,TE,NE,,,,,Shep,Tom and The High Fives,Bench,,67.7,4.2
 2015,Scott Chandler,10572,TE,NE,,,,,T-How,Umphreys McPhee,Bench,,49.9,4.2
@@ -3443,7 +3441,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2011,Sidney Rice,10488,WR,SEA,Rooney/Jackson,Clay Rodge,8,70,Rooney/Jackson,Clay Rodge,Bench,,62.9,7.0
 2012,Sidney Rice,10488,WR,SEA,Tayski,Bunch of Mularkey,6,134,Tayski,Bunch of Mularkey,Bench,,118.4,7.4
 2013,Sidney Rice,10488,WR,SEA,Buser,Gag On My Woodhead,9,79,,,,,39.1,4.9
-2026,Sione Vaki,4912274,RB,DET,,,,,Hudspeath,Pile of Monangai,FLEX,ADD,43.3,3.3
+2026,Sione Vaki,4912274,RB,DET,,,,,Hudspeath,Pile of Monangai,Bench,ADD,43.3,3.3
 2022,Skyy Moore,4430191,WR,KC,Buser,Swisher Swifts,2,142,,,,,21.4,1.3
 2023,Skyy Moore,4430191,WR,KC,KnardDawg,Darius Slay Jays,6,92,,,,,32.7,2.3
 2018,Sony Michel,3128721,RB,NE,KnardDawg,The Book of Ezekiel,4,114,KnardDawg,The Book of Ezekiel,FLEX,DRAFT,132.1,10.2
@@ -3469,7 +3467,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Steelers D/ST,-16023,D/ST,PIT,Shep,Warm Caesars,1,157,,,,,146.0,8.6
 2024,Steelers D/ST,-16023,D/ST,PIT,Cock,Chase'n Purdy Big Twisters,1,134,,,,,149.0,8.8
 2025,Steelers D/ST,-16023,D/ST,PIT,Pierson,Bijon Mustard,1,135,Buser,Drake Frites,D/ST,ADD,135.0,7.9
-2026,Steelers D/ST,-16023,D/ST,PIT,Buser,LaPorta Potties,1,135,Buser,LaPorta Potties,D/ST,DRAFT,115.0,9.6
+2026,Steelers D/ST,-16023,D/ST,PIT,Buser,LaPorta Potties,1,135,Buser,LaPorta Potties,Bench,DRAFT,119.0,9.2
 2015,Stefon Diggs,2976212,WR,MIN,,,,,Salty,Can't KelCe Me,Bench,,97.3,7.5
 2016,Stefon Diggs,2976212,WR,MIN,Buser,"Julio, Get The Catch!",3,128,Buser,"Julio, Get The Catch!",Bench,,109.3,8.4
 2017,Stefon Diggs,2976212,WR,MIN,Salty,Mixon It Up,4,82,Salty,Mixon It Up,WR,,134.2,9.6
@@ -3481,7 +3479,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Stefon Diggs,2976212,WR,BUF,Riley,Charley Diggs,49,23,Riley,Charley Diggs,WR,DRAFT,166.8,9.8
 2024,Stefon Diggs,2976212,WR,HOU,Hudspeath,Caleb's Year,11,61,,,,,74.9,9.4
 2025,Stefon Diggs,2976212,WR,NE,Hudspeath,CamemBear Down,4,90,Hudspeath,CamemBear Down,WR,DRAFT,167.8,9.9
-2026,Stefon Diggs,2976212,WR,WSH,Hudspeath,Pile of Monangai,2,85,Salty,P-U Later,WR,TRADE,120.5,10.0
+2026,Stefon Diggs,2976212,WR,WSH,Hudspeath,Pile of Monangai,2,85,Salty,P-U Later,Bench,TRADE,120.5,10.0
 2011,Stephen Gostkowski,9704,K,NE,Guckien,The McRB is back!,1,89,Hudspeath,Cutler's Year,K,,149.0,9.3
 2012,Stephen Gostkowski,9704,K,NE,Hudspeath,Cutler's Year,2,25,Hudspeath,Cutler's Year,K,,164.0,10.2
 2013,Stephen Gostkowski,9704,K,NE,Riley,High On the Hoge,2,18,Riley,High On the Hoge,K,,179.0,11.2
@@ -3578,7 +3576,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Tee Higgins,4239993,WR,CIN,Buser,Wings and Three Rings,23,35,Buser,Wings and Three Rings,WR,DRAFT,95.6,8.0
 2024,Tee Higgins,4239993,WR,CIN,T-How,Hurtswaves,20,47,T-How,Hurtswaves,WR,DRAFT,149.1,12.4
 2025,Tee Higgins,4239993,WR,CIN,Tayski,Tour de Weis,35,16,Tayski,Tour de Weis,FLEX,DRAFT,182.1,12.1
-2026,Tee Higgins,4239993,WR,CIN,Salty,P-U Later,25,40,Pierson,Fart and Dart to IR,FLEX,TRADE,162.3,14.8
+2026,Tee Higgins,4239993,WR,CIN,Salty,P-U Later,25,40,Pierson,Fart and Dart to IR,WR,TRADE,162.3,14.8
 2026,Terrance Ferguson,4570037,TE,LAR,Salty,P-U Later,1,173,,,,,15.8,5.3
 2014,Terrance West,16783,RB,CLE,Rooney/Jackson,Justin Tucker Must Die,2,151,Riley,Praters Gonna Prate,Bench,,101.7,6.4
 2015,Terrance West,16783,RB,BAL,KnardDawg,All AmeriKins,0,143,,,,,21.2,2.7
@@ -3707,7 +3705,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2026,Travis Etienne Jr.,4239996,RB,NO,Salty,P-U Later,32,43,Salty,P-U Later,FLEX,DRAFT,73.6,9.2
 2020,Travis Fulgham,3139522,WR,PHI,,,,,T-How,Going Going Godwin,Bench,ADD,77.9,6.0
 2025,Travis Hunter,4685415,WR,JAX,Buser,Drake Frites,8,57,,,,,49.8,7.1
-2026,Travis Hunter,4685415,WR,JAX,Cock,Judkins Sp!ce Latte,1,138,,,,,25.2,2.1
+2026,Travis Hunter,4685415,WR,JAX,Cock,Judkins Sp!ce Latte,1,138,,,,,25.2,1.9
 2014,Travis Kelce,15847,TE,KC,,,,,Salty,Weekend at Hill's,Bench,,116.2,7.3
 2015,Travis Kelce,15847,TE,KC,Salty,Can't KelCe Me,0,62,Salty,Can't KelCe Me,TE,,117.5,7.3
 2016,Travis Kelce,15847,TE,KC,Pierson,Yung Breezy n Lil' LeSean,4,122,Pierson,Yung Breezy n Lil' LeSean,TE,,138.0,8.6
@@ -3735,7 +3733,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Trevor Lawrence,4360310,QB,JAX,Ewert,Martha's Cream PIs,14,76,Ewert,Martha's Cream PIs,QB,DRAFT,262.5,16.4
 2024,Trevor Lawrence,4360310,QB,JAX,Ewert,Whiteout,1,166,,,,,145.2,14.5
 2025,Trevor Lawrence,4360310,QB,JAX,,,,,Shep,Jeanty d'Arc,Bench,ADD,338.2,19.9
-2026,Trevor Lawrence,4360310,QB,JAX,Ewert,FeBreece,5,86,Ewert,FeBreece,QB,DRAFT,213.7,17.8
+2026,Trevor Lawrence,4360310,QB,JAX,Ewert,FeBreece,5,86,Ewert,FeBreece,QB,DRAFT,220.9,17.0
 2024,Trey Benson,4429275,RB,ARI,Salty,Puka Quakes,3,125,Salty,Puka Quakes,IR,ADD,41.0,3.2
 2025,Trey Benson,4429275,RB,ARI,Cock,Coch_Au Vin,3,125,Cock,Coch_Au Vin,IR,DRAFT,28.9,7.2
 2018,Trey Burton,16974,TE,CHI,Hudspeath,Mixon Gods,2,90,Hudspeath,Mixon Gods,TE,DRAFT,93.1,5.8
@@ -3746,7 +3744,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2023,Trey McBride,4361307,TE,ARI,,,,,Salty,Soggy Fruit Pu kas,Bench,ADD,100.5,5.9
 2024,Trey McBride,4361307,TE,ARI,Salty,Puka Quakes,12,57,Salty,Puka Quakes,TE,DRAFT,138.8,8.7
 2025,Trey McBride,4361307,TE,ARI,Cock,Coch_Au Vin,27,23,Cock,Coch_Au Vin,TE,DRAFT,252.9,14.9
-2026,Trey McBride,4361307,TE,ARI,Hudspeath,Pile of Monangai,29,19,Hudspeath,Pile of Monangai,Bench,DRAFT,170.4,13.1
+2026,Trey McBride,4361307,TE,ARI,Hudspeath,Pile of Monangai,29,19,Hudspeath,Pile of Monangai,TE,DRAFT,170.4,13.1
 2021,Trey Sermon,4241401,RB,SF,Rooney/Jackson,C.H. Allen Robinson,10,110,Fellows,Gallman Sachs,Bench,TRADE,25.3,4.2
 2024,Trey Sermon,4241401,RB,IND,,,,,Buser,Hurricane Andrews,Bench,ADD,37.8,2.2
 2022,Treylon Burks,4567156,WR,TEN,Riley,Lamarlboro Lights,2,160,,,,,61.1,5.6
@@ -3866,7 +3864,7 @@ season,player,espn_player_id,position,nfl_team,drafted_by,drafted_team,draft_pri
 2021,Vikings D/ST,-16016,D/ST,MIN,Shep,Sony Discman Jr.,1,150,,,,,129.0,7.6
 2024,Vikings D/ST,-16016,D/ST,MIN,,,,,Buser,Hurricane Andrews,D/ST,ADD,165.0,9.7
 2025,Vikings D/ST,-16016,D/ST,MIN,Buser,Drake Frites,1,140,Pierson,Bijon Mustard,D/ST,ADD,137.0,8.1
-2026,Vikings D/ST,-16016,D/ST,MIN,,,,,Pierson,Fart and Dart to IR,D/ST,ADD,140.0,10.8
+2026,Vikings D/ST,-16016,D/ST,MIN,,,,,Pierson,Fart and Dart to IR,Bench,ADD,140.0,10.8
 2011,Vincent Brown,14027,WR,LAC,,,,,Salty,Salt Bake City,Bench,,44.9,4.5
 2013,Vincent Brown,14027,WR,LAC,Tayski,Bunch of Csonka,2,153,,,,,53.2,3.3
 2011,Vincent Jackson,8475,WR,LAC,Salty,Salt Bake City,32,38,Salty,Salt Bake City,WR,,169.7,10.6
