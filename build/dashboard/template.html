@@ -2009,8 +2009,9 @@ const seasonRegular = () => MATCHUPS.filter(m => m.year === SEASON_YEAR && m.gam
 // Remaining regular-season games: ESPN's schedule when available (the sheet's future weeks can be inconsistent); else the sheet's.
 function remainingGames(mu) {
   const played = new Set(seasonRegular().filter(m => m.score > 0).map(m => m.week + '|' + m.owner));
+  const lastRegWeek = Math.max(...seasonRegular().map(m => m.week));   // ESPN's schedule rolls into playoff weeks; those are not regular-season games
   return (LIVE && LIVE.year === SEASON_YEAR && LIVE.schedule
-      ? LIVE.schedule.filter(g => !(played.has(g.week + '|' + g.a) && played.has(g.week + '|' + g.b)))
+      ? LIVE.schedule.filter(g => g.week <= lastRegWeek && !(played.has(g.week + '|' + g.a) && played.has(g.week + '|' + g.b)))
       : uniquePairs(seasonRegular().filter(m => !(m.score > 0)))
     ).filter(g => mu[g.a] != null && mu[g.b] != null);
 }
