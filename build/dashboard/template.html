@@ -1632,7 +1632,7 @@ function renderOwner() {
     <td style="color:#94a3b8">${s.team_name || '—'}</td>
     <td class="num">${s.wins ?? '—'}–${s.losses ?? '—'}</td>
     <td class="num">${fmt1(s.points_for)}</td><td class="num">${fmt1(s.points_against)}</td>
-    <td class="num">${s.finish != null && s.reg_season_finish ? '#' + s.reg_season_finish : '—'}</td>
+    <td class="num" ${(moneyFinal(s) && s.reg_season_finish === 1) ? 'style="background:#4ade8033;color:#4ade80;font-weight:600"' : (moneyFinal(s) && s.reg_season_finish === 2) ? 'style="background:#facc1533;color:#facc15;font-weight:600"' : ''}>${moneyFinal(s) && s.reg_season_finish ? '#' + s.reg_season_finish : '—'}</td>
     <td>${finishBadge(s)}</td>
     <td class="num">${moneyFinal(s) ? fmtUsd(s.won || 0) : '—'}</td>
     <td class="num" style="color:${(s.profit||0) >= 0 ? '#4ade80' : '#f87171'}">${moneyFinal(s) && s.profit != null ? fmtUsd(s.profit) : '—'}</td>
