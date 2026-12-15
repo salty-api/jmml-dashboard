@@ -781,6 +781,9 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
 // DATA — injected by build_data.py
 // ══════════════════════════════════════════════════════
 const SEASONS  = __SEASONS__;
+// in-progress seasons count toward money once any prize has been paid out (e.g. regular-season #1 / top points)
+const PAID_YEARS = new Set(SEASONS.filter(s => s.finish == null && (s.won || 0) > 0).map(s => s.season));
+const moneyFinal = s => s.finish != null || PAID_YEARS.has(s.season);
 const MATCHUPS = __MATCHUPS__;
 const H2H      = __H2H__;
 const META     = __META__;
@@ -953,7 +956,7 @@ function ownerAggregates() {
     if (s.points_for) { a.pf_sum += s.points_for; a.pf_games += (s.wins || 0) + (s.losses || 0); }
     if (s.pts_for_index)  { a.pf_index_sum += s.pts_for_index;  a.index_count++; }
     if (s.pts_against_index) { a.pa_index_sum += s.pts_against_index; }
-    if (done) {
+    if (moneyFinal(s)) {
       a.profit  += s.profit  || 0;
       a.won     += s.won     || 0;
       a.buy_in  += s.buy_in  || 0;
@@ -1543,8 +1546,8 @@ function renderOwner() {
 
   // Profit chart (seasons where profit is recorded)
   destroyChart('owner-profit');
-  const pSeasons = done.filter(s => s.profit != null);
-  const missing = done.length - pSeasons.length;
+  const pSeasons = seasons.filter(s => moneyFinal(s) && s.profit != null);
+  const missing = done.length - pSeasons.filter(s => s.finish != null).length;
   document.getElementById('owner-profit-note').textContent = missing ? `· ${missing} season(s) with no payout data not shown` : '';
   chartInstances['owner-profit'] = new Chart(document.getElementById('owner-profit'), {
     type: 'bar',
@@ -1631,8 +1634,8 @@ function renderOwner() {
     <td class="num">${fmt1(s.points_for)}</td><td class="num">${fmt1(s.points_against)}</td>
     <td class="num">${s.finish != null && s.reg_season_finish ? '#' + s.reg_season_finish : '—'}</td>
     <td>${finishBadge(s)}</td>
-    <td class="num">${s.finish != null ? fmtUsd(s.won || 0) : '—'}</td>
-    <td class="num" style="color:${(s.profit||0) >= 0 ? '#4ade80' : '#f87171'}">${s.finish != null && s.profit != null ? fmtUsd(s.profit) : '—'}</td>
+    <td class="num">${moneyFinal(s) ? fmtUsd(s.won || 0) : '—'}</td>
+    <td class="num" style="color:${(s.profit||0) >= 0 ? '#4ade80' : '#f87171'}">${moneyFinal(s) && s.profit != null ? fmtUsd(s.profit) : '—'}</td>
   </tr>`).join('');
 }
 
