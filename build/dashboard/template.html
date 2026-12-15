@@ -1511,6 +1511,7 @@ function renderOwner() {
     kpi('Championships', agg.championships, '', agg.championships > 0),
     kpi('Reg Season #1', agg.reg_season_1s, 'earns a prize', agg.reg_season_1s > 0),
     kpi('Playoffs', agg.playoff_appearances, `${done.length} completed seasons`),
+    kpi('Playoff Advance Rate', done.length ? Math.round(100 * agg.playoff_appearances / done.length) + '%' : '—', `${agg.playoff_appearances}/${done.length} completed seasons`),
     kpi('Avg Finish', agg.avg_finish ? fmt1(agg.avg_finish) : '—', 'regular season'),
     kpi('Avg PF/Game', agg.avg_pf ? fmt1(agg.avg_pf) : '—', agg.avg_pf_index ? `${fmt2(agg.avg_pf_index)} index` : ''),
     kpi('Career Earnings', fmtUsd(agg.won), `${fmtUsd(agg.buy_in)} in buy-ins`),
