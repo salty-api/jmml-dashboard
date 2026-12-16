@@ -374,8 +374,8 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
       <table class="data-table" id="leaderboard">
         <thead>
           <tr>
-            <th onclick="sortLeaderboard('championships')" class="num sorted">Champ <span class="sort-arrow">↓</span></th>
             <th onclick="sortLeaderboard('owner')">Owner <span class="sort-arrow">↕</span></th>
+            <th onclick="sortLeaderboard('championships')" class="num sorted">Champ <span class="sort-arrow">↓</span></th>
             <th onclick="sortLeaderboard('wins')" class="num">W <span class="sort-arrow">↕</span></th>
             <th onclick="sortLeaderboard('losses')" class="num">L <span class="sort-arrow">↕</span></th>
             <th onclick="sortLeaderboard('winpct')" class="num">Win% <span class="sort-arrow">↕</span></th>
@@ -413,6 +413,20 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <div class="section-title">Head-to-Head Matrix <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">· current owners · click a cell for year-by-year detail</span></div>
     <div class="h2h-scroll">
       <table class="h2h-table" id="h2h-matrix"></table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">All-Time Schedule Luck <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">· regular season win% vs. all-play win%</span></div>
+    <p style="font-size:11px;color:#475569;margin:-4px 0 12px">All-play win% is the record an owner would have if they played every other team every week (a tie counts as half a win). The gap between actual and all-play is schedule luck: positive means the schedule helped.</p>
+    <div class="chart-row">
+      <div class="chart-wrap" id="schedluck-wrap" style="height:420px"><canvas id="schedluck-chart"></canvas></div>
+      <div class="table-scroll">
+        <table class="data-table" id="schedluck-table">
+          <thead><tr><th>Owner</th><th class="num">Win%</th><th class="num">All-Play%</th><th class="num">Luck (pts)</th><th class="num">Wins vs Exp</th><th class="num">Games</th></tr></thead>
+          <tbody id="schedluck-body"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -784,7 +798,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
   </dl>
 </details></div>
 
-<script src="/app-data.js?v=2f8d8f7030"></script>
+<script src="/app-data.js?v=2f367e97a7"></script>
 <script>
 // ══════════════════════════════════════════════════════
 // DATA — SEASONS, MATCHUPS, H2H, META, PLAYERS, LOGOS, LOGO_COLORS come from /app-data.js (built by build_data.py)
@@ -792,7 +806,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
 // in-progress seasons count toward money once any prize has been paid out (e.g. regular-season #1 / top points)
 const PAID_YEARS = new Set(SEASONS.filter(s => s.finish == null && (s.won || 0) > 0).map(s => s.season));
 const moneyFinal = s => s.finish != null || PAID_YEARS.has(s.season);
-const LIVE     = {"year":2026,"week":15,"updated":"2026-12-16 12:28 PT","games":[{"a":"Shep","b":"Salty","a_pts":0.0,"b_pts":0.0,"a_proj":122.1,"b_proj":116.66},{"a":"Rooney/Jackson","b":"Pierson","a_pts":0.0,"b_pts":0.0,"a_proj":124.92,"b_proj":116.11},{"a":"Buser","b":"Tayski","a_pts":0.0,"b_pts":0.0,"a_proj":111.67,"b_proj":92.47},{"a":"Riley","b":"Ewert","a_pts":0.0,"b_pts":0.0,"a_proj":104.63,"b_proj":96.55},{"a":"KnardDawg","b":"Cock","a_pts":0.0,"b_pts":0.0,"a_proj":90.25,"b_proj":96.85}],"prev_final":{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]},"prev_finals":[{"week":11,"games":[{"a":"Salty","b":"Pierson","a_pts":112.56,"b_pts":90.7},{"a":"Buser","b":"Riley","a_pts":123.76,"b_pts":97.86},{"a":"Tayski","b":"Cock","a_pts":122.78,"b_pts":112.78},{"a":"KnardDawg","b":"Shep","a_pts":76.84,"b_pts":93.46},{"a":"Hudspeath","b":"T-How","a_pts":103.1,"b_pts":121.2},{"a":"Rooney/Jackson","b":"Ewert","a_pts":106.66,"b_pts":70.74}]},{"week":12,"games":[{"a":"Pierson","b":"Riley","a_pts":112.9,"b_pts":109.14},{"a":"Cock","b":"Salty","a_pts":70.86,"b_pts":156.1},{"a":"Shep","b":"Buser","a_pts":133.96,"b_pts":103.04},{"a":"T-How","b":"Tayski","a_pts":82.44,"b_pts":107.32},{"a":"Ewert","b":"KnardDawg","a_pts":84.92,"b_pts":100.3},{"a":"Rooney/Jackson","b":"Hudspeath","a_pts":175.44,"b_pts":155.54}]},{"week":13,"games":[{"a":"Cock","b":"Pierson","a_pts":85.1,"b_pts":82.1},{"a":"Riley","b":"Shep","a_pts":116.98,"b_pts":103.4},{"a":"Salty","b":"T-How","a_pts":80.0,"b_pts":97.32},{"a":"Buser","b":"Ewert","a_pts":83.68,"b_pts":83.96},{"a":"Tayski","b":"Rooney/Jackson","a_pts":89.96,"b_pts":104.12},{"a":"KnardDawg","b":"Hudspeath","a_pts":107.36,"b_pts":110.44}]},{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]}],"schedule":[{"week":15,"a":"Shep","b":"Salty"},{"week":15,"a":"Rooney/Jackson","b":"Pierson"},{"week":15,"a":"Buser","b":"Tayski"},{"week":15,"a":"Riley","b":"Ewert"},{"week":15,"a":"KnardDawg","b":"Cock"}]};   // in-progress week's live ESPN scores (or null)
+const LIVE     = {"year":2026,"week":15,"updated":"2026-12-16 12:35 PT","games":[{"a":"Shep","b":"Salty","a_pts":0.0,"b_pts":0.0,"a_proj":122.1,"b_proj":116.66},{"a":"Rooney/Jackson","b":"Pierson","a_pts":0.0,"b_pts":0.0,"a_proj":124.92,"b_proj":116.11},{"a":"Buser","b":"Tayski","a_pts":0.0,"b_pts":0.0,"a_proj":111.67,"b_proj":92.47},{"a":"Riley","b":"Ewert","a_pts":0.0,"b_pts":0.0,"a_proj":104.63,"b_proj":96.55},{"a":"KnardDawg","b":"Cock","a_pts":0.0,"b_pts":0.0,"a_proj":90.25,"b_proj":96.85}],"prev_final":{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]},"prev_finals":[{"week":11,"games":[{"a":"Salty","b":"Pierson","a_pts":112.56,"b_pts":90.7},{"a":"Buser","b":"Riley","a_pts":123.76,"b_pts":97.86},{"a":"Tayski","b":"Cock","a_pts":122.78,"b_pts":112.78},{"a":"KnardDawg","b":"Shep","a_pts":76.84,"b_pts":93.46},{"a":"Hudspeath","b":"T-How","a_pts":103.1,"b_pts":121.2},{"a":"Rooney/Jackson","b":"Ewert","a_pts":106.66,"b_pts":70.74}]},{"week":12,"games":[{"a":"Pierson","b":"Riley","a_pts":112.9,"b_pts":109.14},{"a":"Cock","b":"Salty","a_pts":70.86,"b_pts":156.1},{"a":"Shep","b":"Buser","a_pts":133.96,"b_pts":103.04},{"a":"T-How","b":"Tayski","a_pts":82.44,"b_pts":107.32},{"a":"Ewert","b":"KnardDawg","a_pts":84.92,"b_pts":100.3},{"a":"Rooney/Jackson","b":"Hudspeath","a_pts":175.44,"b_pts":155.54}]},{"week":13,"games":[{"a":"Cock","b":"Pierson","a_pts":85.1,"b_pts":82.1},{"a":"Riley","b":"Shep","a_pts":116.98,"b_pts":103.4},{"a":"Salty","b":"T-How","a_pts":80.0,"b_pts":97.32},{"a":"Buser","b":"Ewert","a_pts":83.68,"b_pts":83.96},{"a":"Tayski","b":"Rooney/Jackson","a_pts":89.96,"b_pts":104.12},{"a":"KnardDawg","b":"Hudspeath","a_pts":107.36,"b_pts":110.44}]},{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]}],"schedule":[{"week":15,"a":"Shep","b":"Salty"},{"week":15,"a":"Rooney/Jackson","b":"Pierson"},{"week":15,"a":"Buser","b":"Tayski"},{"week":15,"a":"Riley","b":"Ewert"},{"week":15,"a":"KnardDawg","b":"Cock"}]};   // in-progress week's live ESPN scores (or null)
 const WEEKLY = {};   // year -> {cols, rows} from /weekly/<year>.json, loaded when a record game is opened
 async function loadWeekly(year) {
   if (!(year in WEEKLY)) {
@@ -985,12 +999,41 @@ function toggleRetired() {
   const pill = document.getElementById('retired-toggle');
   pill.classList.toggle('on', hideRetired);
   renderLeaderboard();
+  renderScheduleLuck();
 }
 
 function sortLeaderboard(col) {
   if (lbSortCol === col) lbSortDir *= -1;
   else { lbSortCol = col; lbSortDir = -1; }
   renderLeaderboard();
+}
+
+// All-time regular season win% vs all-play win% (same games and tie handling as the Records luck table).
+function renderScheduleLuck() {
+  const per = {};
+  luckRows().forEach(r => { const a = per[r.owner] = per[r.owner] || { owner: r.owner, g: 0, w: 0, exp: 0 }; a.g += r.g; a.w += r.w; a.exp += r.exp; });
+  const rows = Object.values(per).filter(a => a.g > 0 && (!hideRetired || isCurrent(a.owner)))
+    .map(a => ({ ...a, win: a.w / a.g, ap: a.exp / a.g, luck: (a.w - a.exp) / a.g * 100 }))
+    .sort((x, y) => y.luck - x.luck);
+  document.getElementById('schedluck-wrap').style.height = Math.max(260, rows.length * 34 + 70) + 'px';
+  destroyChart('schedluck-chart');
+  chartInstances['schedluck-chart'] = new Chart(document.getElementById('schedluck-chart'), {
+    type: 'bar',
+    data: { labels: rows.map(r => r.owner), datasets: [
+      { label: 'Win%', data: rows.map(r => +(r.win * 100).toFixed(1)), backgroundColor: rows.map(r => ownerColor(r.owner) + 'cc'), borderRadius: 2 },
+      { label: 'All-Play Win%', data: rows.map(r => +(r.ap * 100).toFixed(1)), backgroundColor: '#64748b88', borderRadius: 2 },
+    ] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw.toFixed(1)}%`, afterBody: items => { const r = rows[items[0].dataIndex]; return `Schedule luck ${sgn(r.luck)} pts`; } } } },
+      scales: { x: { min: 30, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8' } } } },
+  });
+  document.getElementById('schedluck-body').innerHTML = rows.map(r => {
+    const cls = r.luck > 1 ? 'luck-pos' : r.luck < -1 ? 'luck-neg' : 'luck-zero';
+    return `<tr data-owner="${r.owner}" onclick="setActiveOwner('${r.owner}')"><td class="owner-name"><span class="owner-dot" style="background:${ownerColor(r.owner)}"></span>${r.owner}</td>
+      <td class="num">${fmtPct(r.win)}</td><td class="num">${fmtPct(r.ap)}</td><td class="num ${cls}">${sgn(r.luck)}</td>
+      <td class="num">${r.w} vs ${fmt1(r.exp)}</td><td class="num">${r.g}</td></tr>`; }).join('');
 }
 
 function renderLeaderboard() {
@@ -1012,7 +1055,7 @@ function renderLeaderboard() {
     if (arrow) arrow.textContent = '↕';
   });
   const allTh = document.querySelectorAll('#leaderboard th');
-  const colNames = ['championships','owner','wins','losses','winpct','playoff_appearances','avg_finish','avg_pf','avg_pf_index','avg_pa_index','seasons','profit'];
+  const colNames = ['owner','championships','wins','losses','winpct','playoff_appearances','avg_finish','avg_pf','avg_pf_index','avg_pa_index','seasons','profit'];
   const idx = colNames.indexOf(lbSortCol);
   if (idx >= 0 && allTh[idx]) {
     allTh[idx].classList.add('sorted');
@@ -1025,8 +1068,8 @@ function renderLeaderboard() {
     const dot = `<span class="owner-dot" style="background:${ownerColor(a.owner)}"></span>`;
     const retired = !isCurrent(a.owner);
     return `<tr class="${retired ? 'retired' : ''}" data-owner="${a.owner}" onclick="setActiveOwner('${a.owner}')">
-      <td class="num">${a.championships > 0 ? `<strong style="color:#fcd34d">${a.championships}</strong>` : '0'}</td>
       <td class="owner-name">${dot}${a.owner}${retired ? ' <span style="font-size:9px;color:#334155">retired</span>' : ''}</td>
+      <td class="num">${a.championships > 0 ? `<strong style="color:#fcd34d">${a.championships}</strong>` : '0'}</td>
       <td class="num">${a.wins}</td>
       <td class="num">${a.losses}</td>
       <td class="num">${fmtPct(a.winpct)}</td>
@@ -3105,6 +3148,7 @@ function init() {
 
   // Tab 1
   renderLeaderboard();
+  renderScheduleLuck();
   renderAllTimeScatter();
   renderFinishHistory();
   renderH2HMatrix();
