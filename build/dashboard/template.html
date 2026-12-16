@@ -374,8 +374,8 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
       <table class="data-table" id="leaderboard">
         <thead>
           <tr>
-            <th onclick="sortLeaderboard('championships')" class="num sorted">Champ <span class="sort-arrow">↓</span></th>
             <th onclick="sortLeaderboard('owner')">Owner <span class="sort-arrow">↕</span></th>
+            <th onclick="sortLeaderboard('championships')" class="num sorted">Champ <span class="sort-arrow">↓</span></th>
             <th onclick="sortLeaderboard('wins')" class="num">W <span class="sort-arrow">↕</span></th>
             <th onclick="sortLeaderboard('losses')" class="num">L <span class="sort-arrow">↕</span></th>
             <th onclick="sortLeaderboard('winpct')" class="num">Win% <span class="sort-arrow">↕</span></th>
@@ -413,6 +413,20 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <div class="section-title">Head-to-Head Matrix <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">· current owners · click a cell for year-by-year detail</span></div>
     <div class="h2h-scroll">
       <table class="h2h-table" id="h2h-matrix"></table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">All-Time Schedule Luck <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">· regular season win% vs. all-play win%</span></div>
+    <p style="font-size:11px;color:#475569;margin:-4px 0 12px">All-play win% is the record an owner would have if they played every other team every week (a tie counts as half a win). The gap between actual and all-play is schedule luck: positive means the schedule helped.</p>
+    <div class="chart-row">
+      <div class="chart-wrap" id="schedluck-wrap" style="height:420px"><canvas id="schedluck-chart"></canvas></div>
+      <div class="table-scroll">
+        <table class="data-table" id="schedluck-table">
+          <thead><tr><th>Owner</th><th class="num">Win%</th><th class="num">All-Play%</th><th class="num">Luck (pts)</th><th class="num">Wins vs Exp</th><th class="num">Games</th></tr></thead>
+          <tbody id="schedluck-body"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -985,12 +999,41 @@ function toggleRetired() {
   const pill = document.getElementById('retired-toggle');
   pill.classList.toggle('on', hideRetired);
   renderLeaderboard();
+  renderScheduleLuck();
 }
 
 function sortLeaderboard(col) {
   if (lbSortCol === col) lbSortDir *= -1;
   else { lbSortCol = col; lbSortDir = -1; }
   renderLeaderboard();
+}
+
+// All-time regular season win% vs all-play win% (same games and tie handling as the Records luck table).
+function renderScheduleLuck() {
+  const per = {};
+  luckRows().forEach(r => { const a = per[r.owner] = per[r.owner] || { owner: r.owner, g: 0, w: 0, exp: 0 }; a.g += r.g; a.w += r.w; a.exp += r.exp; });
+  const rows = Object.values(per).filter(a => a.g > 0 && (!hideRetired || isCurrent(a.owner)))
+    .map(a => ({ ...a, win: a.w / a.g, ap: a.exp / a.g, luck: (a.w - a.exp) / a.g * 100 }))
+    .sort((x, y) => y.luck - x.luck);
+  document.getElementById('schedluck-wrap').style.height = Math.max(260, rows.length * 34 + 70) + 'px';
+  destroyChart('schedluck-chart');
+  chartInstances['schedluck-chart'] = new Chart(document.getElementById('schedluck-chart'), {
+    type: 'bar',
+    data: { labels: rows.map(r => r.owner), datasets: [
+      { label: 'Win%', data: rows.map(r => +(r.win * 100).toFixed(1)), backgroundColor: rows.map(r => ownerColor(r.owner) + 'cc'), borderRadius: 2 },
+      { label: 'All-Play Win%', data: rows.map(r => +(r.ap * 100).toFixed(1)), backgroundColor: '#64748b88', borderRadius: 2 },
+    ] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw.toFixed(1)}%`, afterBody: items => { const r = rows[items[0].dataIndex]; return `Schedule luck ${sgn(r.luck)} pts`; } } } },
+      scales: { x: { min: 30, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8' } } } },
+  });
+  document.getElementById('schedluck-body').innerHTML = rows.map(r => {
+    const cls = r.luck > 1 ? 'luck-pos' : r.luck < -1 ? 'luck-neg' : 'luck-zero';
+    return `<tr data-owner="${r.owner}" onclick="setActiveOwner('${r.owner}')"><td class="owner-name"><span class="owner-dot" style="background:${ownerColor(r.owner)}"></span>${r.owner}</td>
+      <td class="num">${fmtPct(r.win)}</td><td class="num">${fmtPct(r.ap)}</td><td class="num ${cls}">${sgn(r.luck)}</td>
+      <td class="num">${r.w} vs ${fmt1(r.exp)}</td><td class="num">${r.g}</td></tr>`; }).join('');
 }
 
 function renderLeaderboard() {
@@ -1012,7 +1055,7 @@ function renderLeaderboard() {
     if (arrow) arrow.textContent = '↕';
   });
   const allTh = document.querySelectorAll('#leaderboard th');
-  const colNames = ['championships','owner','wins','losses','winpct','playoff_appearances','avg_finish','avg_pf','avg_pf_index','avg_pa_index','seasons','profit'];
+  const colNames = ['owner','championships','wins','losses','winpct','playoff_appearances','avg_finish','avg_pf','avg_pf_index','avg_pa_index','seasons','profit'];
   const idx = colNames.indexOf(lbSortCol);
   if (idx >= 0 && allTh[idx]) {
     allTh[idx].classList.add('sorted');
@@ -1025,8 +1068,8 @@ function renderLeaderboard() {
     const dot = `<span class="owner-dot" style="background:${ownerColor(a.owner)}"></span>`;
     const retired = !isCurrent(a.owner);
     return `<tr class="${retired ? 'retired' : ''}" data-owner="${a.owner}" onclick="setActiveOwner('${a.owner}')">
-      <td class="num">${a.championships > 0 ? `<strong style="color:#fcd34d">${a.championships}</strong>` : '0'}</td>
       <td class="owner-name">${dot}${a.owner}${retired ? ' <span style="font-size:9px;color:#334155">retired</span>' : ''}</td>
+      <td class="num">${a.championships > 0 ? `<strong style="color:#fcd34d">${a.championships}</strong>` : '0'}</td>
       <td class="num">${a.wins}</td>
       <td class="num">${a.losses}</td>
       <td class="num">${fmtPct(a.winpct)}</td>
@@ -3105,6 +3148,7 @@ function init() {
 
   // Tab 1
   renderLeaderboard();
+  renderScheduleLuck();
   renderAllTimeScatter();
   renderFinishHistory();
   renderH2HMatrix();
