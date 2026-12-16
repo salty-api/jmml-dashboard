@@ -201,6 +201,11 @@ table.hm tr.dimmed { opacity: 0.15; }
 .filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1.5px solid transparent; transition: opacity .15s; }
 .chip.off { opacity: 0.3; }
+.chip.faded { opacity: 0.3; }
+.chip.focus { box-shadow: 0 0 0 2px currentColor; }
+.season-card.leaving { opacity: 0; transform: scale(.94); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+.hist-clear { font-weight: 600; text-transform: none; font-size: 10px; color: #94a3b8; cursor: pointer; margin-left: 6px; border: 1px solid #334155; border-radius: 10px; padding: 1px 8px; }
+.hist-clear:hover { color: #e2e8f0; border-color: #64748b; }
 .toggle-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; border: 1px solid #1e293b; background: #111520; color: #475569; transition: background .15s, color .15s; user-select: none; margin-left: 10px; }
 .toggle-pill:hover { background: #1a2030; color: #94a3b8; }
 .toggle-pill.on { background: #1e293b; color: #e2e8f0; border-color: #334155; }
@@ -784,7 +789,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
 // in-progress seasons count toward money once any prize has been paid out (e.g. regular-season #1 / top points)
 const PAID_YEARS = new Set(SEASONS.filter(s => s.finish == null && (s.won || 0) > 0).map(s => s.season));
 const moneyFinal = s => s.finish != null || PAID_YEARS.has(s.season);
-const LIVE     = {"year":2026,"week":15,"updated":"2026-12-16 11:54 PT","games":[{"a":"Shep","b":"Salty","a_pts":0.0,"b_pts":0.0,"a_proj":122.1,"b_proj":116.66},{"a":"Rooney/Jackson","b":"Pierson","a_pts":0.0,"b_pts":0.0,"a_proj":124.92,"b_proj":116.11},{"a":"Buser","b":"Tayski","a_pts":0.0,"b_pts":0.0,"a_proj":111.67,"b_proj":92.47},{"a":"Riley","b":"Ewert","a_pts":0.0,"b_pts":0.0,"a_proj":104.63,"b_proj":96.55},{"a":"KnardDawg","b":"Cock","a_pts":0.0,"b_pts":0.0,"a_proj":90.25,"b_proj":96.85}],"prev_final":{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]},"prev_finals":[{"week":11,"games":[{"a":"Salty","b":"Pierson","a_pts":112.56,"b_pts":90.7},{"a":"Buser","b":"Riley","a_pts":123.76,"b_pts":97.86},{"a":"Tayski","b":"Cock","a_pts":122.78,"b_pts":112.78},{"a":"KnardDawg","b":"Shep","a_pts":76.84,"b_pts":93.46},{"a":"Hudspeath","b":"T-How","a_pts":103.1,"b_pts":121.2},{"a":"Rooney/Jackson","b":"Ewert","a_pts":106.66,"b_pts":70.74}]},{"week":12,"games":[{"a":"Pierson","b":"Riley","a_pts":112.9,"b_pts":109.14},{"a":"Cock","b":"Salty","a_pts":70.86,"b_pts":156.1},{"a":"Shep","b":"Buser","a_pts":133.96,"b_pts":103.04},{"a":"T-How","b":"Tayski","a_pts":82.44,"b_pts":107.32},{"a":"Ewert","b":"KnardDawg","a_pts":84.92,"b_pts":100.3},{"a":"Rooney/Jackson","b":"Hudspeath","a_pts":175.44,"b_pts":155.54}]},{"week":13,"games":[{"a":"Cock","b":"Pierson","a_pts":85.1,"b_pts":82.1},{"a":"Riley","b":"Shep","a_pts":116.98,"b_pts":103.4},{"a":"Salty","b":"T-How","a_pts":80.0,"b_pts":97.32},{"a":"Buser","b":"Ewert","a_pts":83.68,"b_pts":83.96},{"a":"Tayski","b":"Rooney/Jackson","a_pts":89.96,"b_pts":104.12},{"a":"KnardDawg","b":"Hudspeath","a_pts":107.36,"b_pts":110.44}]},{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]}],"schedule":[{"week":15,"a":"Shep","b":"Salty"},{"week":15,"a":"Rooney/Jackson","b":"Pierson"},{"week":15,"a":"Buser","b":"Tayski"},{"week":15,"a":"Riley","b":"Ewert"},{"week":15,"a":"KnardDawg","b":"Cock"}]};   // in-progress week's live ESPN scores (or null)
+const LIVE     = {"year":2026,"week":15,"updated":"2026-12-16 12:18 PT","games":[{"a":"Shep","b":"Salty","a_pts":0.0,"b_pts":0.0,"a_proj":122.1,"b_proj":116.66},{"a":"Rooney/Jackson","b":"Pierson","a_pts":0.0,"b_pts":0.0,"a_proj":124.92,"b_proj":116.11},{"a":"Buser","b":"Tayski","a_pts":0.0,"b_pts":0.0,"a_proj":111.67,"b_proj":92.47},{"a":"Riley","b":"Ewert","a_pts":0.0,"b_pts":0.0,"a_proj":104.63,"b_proj":96.55},{"a":"KnardDawg","b":"Cock","a_pts":0.0,"b_pts":0.0,"a_proj":90.25,"b_proj":96.85}],"prev_final":{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]},"prev_finals":[{"week":11,"games":[{"a":"Salty","b":"Pierson","a_pts":112.56,"b_pts":90.7},{"a":"Buser","b":"Riley","a_pts":123.76,"b_pts":97.86},{"a":"Tayski","b":"Cock","a_pts":122.78,"b_pts":112.78},{"a":"KnardDawg","b":"Shep","a_pts":76.84,"b_pts":93.46},{"a":"Hudspeath","b":"T-How","a_pts":103.1,"b_pts":121.2},{"a":"Rooney/Jackson","b":"Ewert","a_pts":106.66,"b_pts":70.74}]},{"week":12,"games":[{"a":"Pierson","b":"Riley","a_pts":112.9,"b_pts":109.14},{"a":"Cock","b":"Salty","a_pts":70.86,"b_pts":156.1},{"a":"Shep","b":"Buser","a_pts":133.96,"b_pts":103.04},{"a":"T-How","b":"Tayski","a_pts":82.44,"b_pts":107.32},{"a":"Ewert","b":"KnardDawg","a_pts":84.92,"b_pts":100.3},{"a":"Rooney/Jackson","b":"Hudspeath","a_pts":175.44,"b_pts":155.54}]},{"week":13,"games":[{"a":"Cock","b":"Pierson","a_pts":85.1,"b_pts":82.1},{"a":"Riley","b":"Shep","a_pts":116.98,"b_pts":103.4},{"a":"Salty","b":"T-How","a_pts":80.0,"b_pts":97.32},{"a":"Buser","b":"Ewert","a_pts":83.68,"b_pts":83.96},{"a":"Tayski","b":"Rooney/Jackson","a_pts":89.96,"b_pts":104.12},{"a":"KnardDawg","b":"Hudspeath","a_pts":107.36,"b_pts":110.44}]},{"week":14,"games":[{"a":"Pierson","b":"Shep","a_pts":107.34,"b_pts":135.52},{"a":"T-How","b":"Cock","a_pts":109.44,"b_pts":96.24},{"a":"Ewert","b":"Riley","a_pts":104.4,"b_pts":83.64},{"a":"Rooney/Jackson","b":"Salty","a_pts":109.16,"b_pts":115.06},{"a":"Hudspeath","b":"Buser","a_pts":88.88,"b_pts":138.14},{"a":"KnardDawg","b":"Tayski","a_pts":93.58,"b_pts":116.68}]}],"schedule":[{"week":15,"a":"Shep","b":"Salty"},{"week":15,"a":"Rooney/Jackson","b":"Pierson"},{"week":15,"a":"Buser","b":"Tayski"},{"week":15,"a":"Riley","b":"Ewert"},{"week":15,"a":"KnardDawg","b":"Cock"}]};   // in-progress week's live ESPN scores (or null)
 const WEEKLY = {};   // year -> {cols, rows} from /weekly/<year>.json, loaded when a record game is opened
 async function loadWeekly(year) {
   if (!(year in WEEKLY)) {
@@ -1179,10 +1184,15 @@ function buildHistFilters() {
     btn.style.borderColor = ownerColor(owner);
     btn.style.color = ownerColor(owner);
     btn.dataset.owner = owner;
-    btn.onclick = () => {
-      histOwnerState[owner] = !histOwnerState[owner];
-      btn.classList.toggle('off', !histOwnerState[owner]);
-      renderHistory();
+    btn.title = 'Click to focus this owner. Shift-click to hide/show.';
+    btn.onclick = (e) => {
+      if (e.shiftKey) {
+        histOwnerState[owner] = !histOwnerState[owner];
+        btn.classList.toggle('off', !histOwnerState[owner]);
+        renderHistory();
+        return;
+      }
+      setActiveOwner(owner, true);
     };
     chips.appendChild(btn);
   });
@@ -1408,7 +1418,7 @@ function seasonCardHtml(s) {
   const badge = inProgress ? 'badge-reg' : isChamp ? 'badge-champ' : isPlayoff ? 'badge-playoff' : 'badge-reg';
   const badgeText = inProgress ? 'In progress' : isChamp ? 'Champion' : isPlayoff ? 'Playoffs' : `#${finish}`;
   const color = ownerColor(s.owner, s.season);
-  return `<div class="season-card" data-owner="${s.owner}" onclick="setActiveOwner('${s.owner}')" style="border-top: 2px solid ${color}40;cursor:pointer">
+  return `<div class="season-card" data-owner="${s.owner}" data-season="${s.season}" onclick="setActiveOwner('${s.owner}')" style="border-top: 2px solid ${color}40;cursor:pointer">
       <div class="card-head">${logo(s.owner, s.season, 40)}<div><div class="card-team">${s.team_name || '\u2014'}</div>
       <div class="card-owner" style="color:${color}">${s.owner} \u00b7 ${s.season}</div></div></div>
       <div class="card-wl">${s.wins??'\u2014'}\u2013${s.losses??'\u2014'}</div>
@@ -1417,10 +1427,13 @@ function seasonCardHtml(s) {
       <div class="card-bottom"><div class="card-players">${lineupHtml(s)}</div>${miniRadar(s)}</div>
     </div>`;
 }
-function renderSeasonCards(seasons) {
-  lastCardSeasons = seasons;
-  document.getElementById('card-count').textContent = `\u00b7 ${seasons.length} seasons`;
-  const byYear = cardGroup === 'year';
+function renderSeasonCards(seasons) { lastCardSeasons = seasons; drawSeasonCards(); }
+// With an owner focused, show every season that owner has played (ignoring the year/owner filters), newest first, as one group.
+function drawSeasonCards() {
+  const seasons = activeOwner ? SEASONS.filter(s => s.owner === activeOwner) : lastCardSeasons;
+  const clear = activeOwner ? `<span class="hist-clear" onclick="setActiveOwner('${activeOwner}')">\u2715 ${activeOwner} \u00b7 show all</span>` : '';
+  document.getElementById('card-count').innerHTML = `\u00b7 ${seasons.length} seasons${clear}`;
+  const byYear = cardGroup === 'year' && !activeOwner;
   const keyOf = s => byYear ? s.season : s.owner;
   const keys = [...new Set(seasons.map(keyOf))].sort(byYear ? (a, b) => b - a : (a, b) => a.localeCompare(b));
   document.getElementById('season-cards').innerHTML = keys.map(k => {
@@ -1428,6 +1441,33 @@ function renderSeasonCards(seasons) {
       .sort(byYear ? (a, b) => (a.reg_season_finish || 99) - (b.reg_season_finish || 99) : (a, b) => b.season - a.season);
     return `<div class="hist-group"><div class="hist-group-title">${k}</div><div class="cards-grid">${group.map(seasonCardHtml).join('')}</div></div>`;
   }).join('');
+}
+const cardKey = el => el.dataset.owner + '|' + el.dataset.season;
+// Two phases: cards leaving fade out, then the survivors slide to their new spots (FLIP) and new cards fade in.
+function animateHistCards(scrollTo) {
+  const box = document.getElementById('season-cards');
+  if (scrollTo) document.getElementById('card-count').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { drawSeasonCards(); return; }
+  const want = new Set((activeOwner ? SEASONS.filter(s => s.owner === activeOwner) : lastCardSeasons).map(s => s.owner + '|' + s.season));
+  const old = [...box.querySelectorAll('.season-card')];
+  const leaving = old.filter(el => !want.has(cardKey(el)));
+  const stay = old.filter(el => want.has(cardKey(el)));
+  const token = animateHistCards._t = (animateHistCards._t || 0) + 1;
+  leaving.forEach(el => el.classList.add('leaving'));
+  setTimeout(() => {
+    if (token !== animateHistCards._t) return;
+    const first = new Map(stay.map(el => [cardKey(el), el.getBoundingClientRect()]));
+    drawSeasonCards();
+    box.querySelectorAll('.season-card').forEach((el, i) => {
+      const r0 = first.get(cardKey(el));
+      if (r0) {
+        const r1 = el.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+        if (dx || dy) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      } else {
+        el.animate([{ opacity: 0, transform: 'translateY(14px) scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 12) * 40, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+      }
+    });
+  }, leaving.length ? 210 : 0);
 }
 
 function renderBadLuck() {
@@ -2956,9 +2996,15 @@ const ownerLabelPlugin = {
 // ══════════════════════════════════════════════════════
 let activeOwner = null;
 
-function setActiveOwner(name) {
+function setActiveOwner(name, fromChip) {
   activeOwner = activeOwner === name ? null : name;
   applyHighlight();
+  document.querySelectorAll('#owner-chips .chip').forEach(c => {
+    c.classList.toggle('faded', !!activeOwner && c.dataset.owner !== activeOwner);
+    c.classList.toggle('focus', !!activeOwner && c.dataset.owner === activeOwner);
+  });
+  if (!tabInitialized.history) return;
+  if (document.getElementById('tab-history').classList.contains('active')) animateHistCards(fromChip); else drawSeasonCards();
 }
 
 function restyleFinishHistory() {
