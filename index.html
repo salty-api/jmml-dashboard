@@ -457,12 +457,12 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <div>
       <div class="section-title"><span class="ot-owner"></span>Finish By Season</div>
       <div class="chart-wrap" style="height:300px"><canvas id="owner-finish"></canvas></div>
-      <p style="font-size:10px;color:#334155;margin-top:6px">Lower = better · gold = final finish · grey = regular-season finish</p>
+      <p style="font-size:10px;color:#334155;margin-top:6px">Lower = better · gold = final finish · grey = regular-season finish (current season: standing to date)</p>
     </div>
     <div>
       <div class="section-title"><span class="ot-owner"></span>Profit By Season <span id="owner-profit-note" style="font-weight:400;text-transform:none;font-size:10px;color:#334155"></span></div>
       <div class="chart-wrap" style="height:300px"><canvas id="owner-profit"></canvas></div>
-      <p style="font-size:10px;color:#334155;margin-top:6px">Winnings minus buy-in · completed seasons only</p>
+      <p style="font-size:10px;color:#334155;margin-top:6px">Winnings minus buy-in · current season is to date</p>
     </div>
   </div>
 
@@ -1388,14 +1388,18 @@ function renderOwner() {
 
   // Finish chart
   destroyChart('owner-finish');
-  const finSeasons = seasons.filter(s => s.finish != null);
+  const finSeasons = seasons.filter(s => s.finish != null || s.season === SEASON_YEAR);
   const years = finSeasons.map(s => s.season);
+  // in-progress season: current regular season standing from games played; no final finish yet
+  const curStand = {};
+  seasonTable(seasonGames()).forEach((r, i) => curStand[r.owner] = i + 1);
+  const regPt = s => s.finish == null ? (curStand[s.owner] ?? null) : s.reg_season_finish;
   chartInstances['owner-finish'] = new Chart(document.getElementById('owner-finish'), {
     type: 'line',
     data: { labels: years, datasets: [
-      { label: 'Regular season', data: finSeasons.map(s => s.reg_season_finish),
+      { label: 'Regular season', data: finSeasons.map(regPt),
         borderColor: '#64748b', backgroundColor: '#64748b', borderWidth: 1.5, pointRadius: 3, tension: 0.2, spanGaps: true },
-      { label: 'Final', data: finSeasons.map(s => s.finish),
+      { label: 'Final', data: finSeasons.map(s => s.finish ?? null),
         borderColor: GOLD, backgroundColor: GOLD, borderWidth: 2.5, pointRadius: 4, tension: 0.2, spanGaps: true },
     ]},
     options: {
@@ -1411,8 +1415,8 @@ function renderOwner() {
 
   // Profit chart (seasons where profit is recorded)
   destroyChart('owner-profit');
-  const pSeasons = done.filter(s => s.profit != null);
-  const missing = done.length - pSeasons.length;
+  const pSeasons = seasons.filter(s => (s.finish != null || s.season === SEASON_YEAR) && s.profit != null);
+  const missing = done.length - pSeasons.filter(s => s.finish != null).length;
   document.getElementById('owner-profit-note').textContent = missing ? `· ${missing} season(s) with no payout data not shown` : '';
   chartInstances['owner-profit'] = new Chart(document.getElementById('owner-profit'), {
     type: 'bar',
