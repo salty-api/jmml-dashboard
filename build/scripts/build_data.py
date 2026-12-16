@@ -293,12 +293,64 @@ def derive_current_record(seasons, matchups):
     print(f"  Derived {year} W/L/PF/PA from matchups")
 
 
+# Confirmed by Rob; the sheet is wrong
+FINISH_OVERRIDES = {(2022, "Tayski"): 5, (2025, "Salty"): 9}  # sheet has duplicate finishes (Rob confirmed)
+RECORD_OVERRIDES = {(2016, "Cock"): (7, 6), (2012, "Rooney/Jackson"): (7, 6), (2012, "Fellows"): (6, 7)}
+
+
+def patch_matchups(matchups):
+    """2023 wk12: the sheet has Shep's game blank and paired with T-How; ESPN says Shep 70.5 vs Ewert 112.66."""
+    for m in matchups:
+        if m["year"] == 2023 and m["week"] == 12 and m["owner"] == "Shep":
+            m["opponent"], m["score"], m["opp_score"], m["result"] = "Ewert", 70.5, 112.66, 0
+        if m["year"] == 2023 and m["week"] == 12 and m["owner"] == "Ewert":
+            m["opponent"], m["opp_score"] = "Shep", 70.5
+
+
+def fix_regular_season_records(seasons, matchups):
+    """The sheet's Wins/Losses for 2017-2020 include playoff wins (losses = 13 - wins).
+    Use ESPN's regular season record where we have it (2019+), else the regular-season matchups."""
+    omap = {re.sub(r"\s+", " ", k.lower()).strip(): v
+            for k, v in json.loads((ROOT / "data" / "raw" / "owner_map.json").read_text()).items()}
+    # tokens-sorted keys so "chris cochrane, jack babcock" == "jack babcock, chris cochrane"
+    key = lambda n: ",".join(sorted(x.strip() for x in re.sub(r"\s+", " ", n.lower()).split(",")))
+    omap = {key(k): v for k, v in omap.items()}
+    espn = {}
+    for f in sorted(ESPN_DIR.glob("*.json")):
+        d = json.loads(f.read_text())
+        for t in d.get("teams", []):
+            o = omap.get(key(t["owner"]))
+            if o: espn[(d["year"], o)] = (t["wins"], t["losses"], t["points_for"], t["points_against"])
+    reg = defaultdict(lambda: [0, 0])
+    for m in matchups:
+        if m["game_type"] == "Playoffs" or not m.get("opponent") or not m.get("score"): continue
+        reg[(m["year"], m["owner"])][0 if m["result"] == 1 else 1] += 1
+    n = 0
+    for r in seasons:
+        k = (r["season"], r["owner"])
+        if k in FINISH_OVERRIDES: r["finish"] = FINISH_OVERRIDES[k]
+        if r["finish"] is None: continue
+        e = espn.get(k)
+        if k in RECORD_OVERRIDES:
+            r["wins"], r["losses"] = RECORD_OVERRIDES[k]; n += 1; continue
+        rec = e[:2] if e else (tuple(reg[k]) if 2017 <= r["season"] <= 2018 and k in reg else None)
+        if rec and (r["wins"], r["losses"]) != tuple(rec):
+            r["wins"], r["losses"] = rec; n += 1
+        if e:
+            for fld, v in (("points_for", e[2]),):
+                if r[fld] is None or abs(r[fld] - v) > 0.1:
+                    print(f"  {k} {fld}: sheet {r[fld]} -> ESPN {round(v, 2)}"); r[fld] = round(v, 2)
+    print(f"  Corrected {n} season W-L records to regular season only (ESPN 2019+, matchups 2017-18)")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
     seasons, matchups = load_excel()
     espn = load_espn()
     apply_final_live(matchups)
+    patch_matchups(matchups)
+    fix_regular_season_records(seasons, matchups)
     derive_current_record(seasons, matchups)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
