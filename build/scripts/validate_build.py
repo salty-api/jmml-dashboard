@@ -7,7 +7,8 @@ ROOT = Path(__file__).parent.parent
 YEAR = 2026
 errs = []
 new = json.load(open(ROOT / "dashboard/data.json"))
-if (ROOT / "dashboard/index.html").stat().st_size < 500_000: errs.append("dashboard/index.html is suspiciously small")
+if (ROOT / "dashboard/index.html").stat().st_size < 100_000: errs.append("dashboard/index.html is suspiciously small")
+if (ROOT / "dashboard/app-data.js").stat().st_size < 500_000: errs.append("dashboard/app-data.js is suspiciously small")
 
 owners26 = {r['owner'] for r in new['seasons'] if r['season'] == YEAR}
 if len(owners26) != 12: errs.append(f"expected 12 owners in {YEAR} seasons, found {len(owners26)}")

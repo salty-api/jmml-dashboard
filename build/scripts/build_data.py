@@ -16,7 +16,7 @@ Outputs:
 """
 
 import csv
-import json
+import hashlib, json
 import re
 import statistics
 from collections import defaultdict
@@ -383,14 +383,14 @@ def main():
     print("\nBuilding dashboard...")
     if TEMPLATE.exists():
         html = TEMPLATE.read_text()
-        html = html.replace("__SEASONS__",  json.dumps(seasons,  separators=(",", ":")))
-        html = html.replace("__MATCHUPS__", json.dumps(matchups, separators=(",", ":")))
-        html = html.replace("__H2H__",      json.dumps(h2h,      separators=(",", ":")))
-        html = html.replace("__META__",     json.dumps(meta,     separators=(",", ":")))
-        html = html.replace("__PLAYERS__",  json.dumps(load_players(), separators=(",", ":")))
+        cj = lambda o: json.dumps(o, separators=(",", ":"))
         lc = OUT_DIR / "logo_colors.json"
-        html = html.replace("__LOGO_COLORS__", lc.read_text().replace("\n", "") if lc.exists() else "{}")
-        html = html.replace("__LOGOS__",    json.dumps(build_logos(meta["owners"]), separators=(",", ":")))
+        app_js = (f"const SEASONS={cj(seasons)};const MATCHUPS={cj(matchups)};const H2H={cj(h2h)};const META={cj(meta)};"
+                  f"const PLAYERS={cj(load_players())};const LOGOS={cj(build_logos(meta['owners']))};"
+                  f"const LOGO_COLORS={lc.read_text().replace(chr(10), '') if lc.exists() else '{}'};\n")
+        (DASHBOARD.parent / "app-data.js").write_text(app_js)
+        html = html.replace("__DATAHASH__", hashlib.md5(app_js.encode()).hexdigest()[:10])
+        print(f"  → dashboard/app-data.js ({len(app_js) // 1024} KB)")
         live_f = OUT_DIR / "live.json"
         html = html.replace("__LIVE__",     json.dumps(json.load(open(live_f)) if live_f.exists() else None, separators=(",", ":")))
         html = html.replace("__UPDATED__",  date.today().isoformat())

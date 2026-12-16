@@ -776,17 +776,14 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
   </dl>
 </details></div>
 
+<script src="/app-data.js?v=__DATAHASH__"></script>
 <script>
 // ══════════════════════════════════════════════════════
-// DATA — injected by build_data.py
+// DATA — SEASONS, MATCHUPS, H2H, META, PLAYERS, LOGOS, LOGO_COLORS come from /app-data.js (built by build_data.py)
 // ══════════════════════════════════════════════════════
-const SEASONS  = __SEASONS__;
 // in-progress seasons count toward money once any prize has been paid out (e.g. regular-season #1 / top points)
 const PAID_YEARS = new Set(SEASONS.filter(s => s.finish == null && (s.won || 0) > 0).map(s => s.season));
 const moneyFinal = s => s.finish != null || PAID_YEARS.has(s.season);
-const MATCHUPS = __MATCHUPS__;
-const H2H      = __H2H__;
-const META     = __META__;
 const LIVE     = __LIVE__;   // in-progress week's live ESPN scores (or null)
 const WEEKLY = {};   // year -> {cols, rows} from /weekly/<year>.json, loaded when a record game is opened
 async function loadWeekly(year) {
@@ -804,9 +801,6 @@ function weeklyLineup(year, week, owner) {
   return rows.map(r => [r[ix.slot], r[ix.player], r[ix.position], r[ix.nfl_team], r[ix.points]])
     .sort((a, b) => o(a[0]) - o(b[0]) || (b[4] || 0) - (a[4] || 0));
 }
-const PLAYERS  = __PLAYERS__;   // {cols, rows} one row per player per season
-const LOGOS    = __LOGOS__;   // 'year|owner' -> image path
-const LOGO_COLORS = __LOGO_COLORS__;   // 'year|owner' -> key color from that year's logo (build/scripts/extract_logo_colors.py)
 
 // ══════════════════════════════════════════════════════
 // CONFIG
