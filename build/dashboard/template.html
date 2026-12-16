@@ -109,6 +109,9 @@ h1 { font-size: 20px; font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
 .card-head .card-team, .card-head .card-owner { margin-bottom: 0; }
 .owner-header { display: flex; gap: 16px; align-items: center; margin-bottom: 26px; }
 .owner-header .oh-name { font-size: 22px; font-weight: 700; color: #f8fafc; }
+.owner-header .oh-badges { display: inline-flex; gap: 6px; margin-left: 12px; vertical-align: middle; flex-wrap: wrap; }
+.owner-header .oh-badge { font-size: 11px; padding: 3px 9px; }
+.owner-header .oh-reigning { background: #5a3d00; color: #fde68a; box-shadow: 0 0 0 1px #fcd34d66; }
 .owner-header .oh-team { font-size: 13px; font-style: italic; color: #94a3b8; margin-top: 2px; }
 .owner-header .oh-sub { font-size: 11px; color: #475569; margin-top: 3px; }
 .logo-cell { display: inline-flex; align-items: center; gap: 8px; }
@@ -1525,6 +1528,18 @@ function selectOwner(o) {
   setHash(['owner', o]);
 }
 
+// Header badges next to the owner's name; each is hidden when the count is 0. Completed seasons only.
+function ownerBadges(done, agg) {
+  const champs = agg ? agg.championships : 0, reg1 = agg ? agg.reg_season_1s : 0;
+  const pts = done.filter(s => s.reg_season_pts_rank === 1).length;
+  const lastChamp = SEASONS.filter(s => s.finish === 1).sort((x, y) => y.season - x.season)[0];   // most recent completed title
+  const reigning = lastChamp && done.some(s => s.season === lastChamp.season && s.owner === lastChamp.owner);
+  const b = (cls, icon, label, n, tip) => `<span class="badge ${cls} oh-badge" title="${tip}">${icon} ${label}${n > 1 ? ` \u00d7${n}` : ''}</span>`;
+  return (reigning ? `<span class="badge badge-champ oh-badge oh-reigning" title="Won the ${lastChamp.season} title, the most recent championship">\ud83d\udc51 Reigning Champion</span>` : '')
+    + (champs ? b('badge-champ', '\ud83c\udfc6', champs === 1 ? 'Champion' : `${champs}\u00d7 Champion`, 1, `${champs} league championship${champs === 1 ? '' : 's'}`) : '')
+    + (reg1 ? b('badge-playoff', '\ud83e\udd47', 'Reg Season #1', reg1, `Finished 1st in the regular season ${reg1} time${reg1 === 1 ? '' : 's'}`) : '')
+    + (pts ? b('badge-reg', '\ud83d\udd25', 'Reg Season Points', pts, `Scored the most regular-season points ${pts} time${pts === 1 ? '' : 's'}`) : '');
+}
 function renderOwner() {
   const owner = document.getElementById('owner-select').value;
   document.querySelectorAll('#tab-owner .ot-owner').forEach(el => el.textContent = owner);
@@ -1534,7 +1549,7 @@ function renderOwner() {
   {
     const cur = seasons[seasons.length - 1];   // header uses the most recent season's logo
     document.getElementById('owner-header').innerHTML = `${logo(owner, cur.season, 64)}<div>
-      <div class="oh-name">${owner}</div>
+      <div class="oh-name">${owner}<span class="oh-badges">${ownerBadges(done, agg)}</span></div>
       <div class="oh-team">${cur.team_name || ''}</div>
       <div class="oh-sub">${cur.season} team \u00b7 in the league since ${seasons[0].season}</div></div>`;
   }
