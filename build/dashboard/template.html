@@ -206,6 +206,7 @@ table.hm tr.dimmed { opacity: 0.15; }
 .bk-seed { width: 14px; font-size: 10px; color: #64748b; text-align: center; }
 .bk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-pts { font-variant-numeric: tabular-nums; }
+.bk-pct { width: 34px; text-align: right; font-size: 10px; color: #38bdf8; font-variant-numeric: tabular-nums; }
 .bk-tbd { color: #475569; font-style: italic; }
 .live-badge { display: inline-block; background: #7f1d1d; color: #fca5a5; font-size: 9px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
 .pv-h2h { font-size: 10.5px; color: #64748b; line-height: 1.5; }
@@ -619,7 +620,8 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
 
 <!-- ══════════ TAB 4: CURRENT SEASON ══════════ -->
 <div class="tab-panel" id="tab-season">
-  <h1 id="season-h1">Season</h1>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h1 id="season-h1" style="margin:0">Season</h1>
+    <select id="season-select" onchange="setSeasonYear(+this.value)" aria-label="Season" style="background:#111520;color:#e2e8f0;border:1px solid #1e293b;border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer"></select></div>
   <p class="subtitle" id="season-sub"></p>
 
   <div class="section" id="bracket-section" style="display:none">
@@ -651,7 +653,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     </div>
   </div>
 
-  <div class="section">
+  <div class="section" data-live-only>
     <div class="section-title">Playoff Odds <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; 10,000 simulated seasons &middot; top 6 make the playoffs &middot; ranked by wins, then points for</span></div>
     <table class="data-table" id="odds-table">
       <thead><tr><th>Owner</th><th class="num">Record</th><th>Playoff %</th><th>#1 Seed %</th><th>Top Pts %</th><th class="num">Proj. Wins</th><th class="num">Range (10-90%)</th></tr></thead>
@@ -660,7 +662,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <p style="font-size:10px;color:#334155;margin-top:6px">Each team's weekly score is drawn around its season average (pulled toward the league average early in the year) with the league's historical week-to-week spread. A simple model, not a forecast.</p>
   </div>
 
-  <div class="section">
+  <div class="section" data-live-only>
     <div class="section-title" id="preview-title">Next Week Preview</div>
     <div class="cards-grid" id="preview-cards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
   </div>
@@ -699,7 +701,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     </div>
   </div>
 
-  <div class="section">
+  <div class="section" data-live-only>
     <div class="section-title">Finish Position Odds <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; chance each team ends the regular season in each spot &middot; same 10,000 simulated seasons &middot; top 6 make the playoffs</span></div>
     <div style="overflow-x:auto"><table class="data-table" id="pos-table">
       <thead id="pos-head"></thead>
@@ -931,7 +933,7 @@ function showTab(name, btn, fromHash) {
     if (name === 'history') renderHistory();
     if (name === 'owner')   renderOwner();
     if (name === 'season')  renderSeason();
-    if (name === 'path')    renderPath();
+    if (name === 'path')    { const y = SEASON_YEAR; SEASON_YEAR = CURRENT_YEAR; renderPath(); SEASON_YEAR = y; }
     if (name === 'records') renderRecords();
     if (name === 'rivalry') renderRivalry();
     if (name === 'whohashim') renderWhoHasHim();
@@ -1795,7 +1797,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRosterM
 // ══════════════════════════════════════════════════════
 // Season = latest year with any scored game. Only played games (score > 0) are used,
 // and standings are computed from games rather than the spreadsheet's in-progress columns.
-const SEASON_YEAR = Math.max(...MATCHUPS.filter(m => m.score > 0).map(m => m.year));
+const CURRENT_YEAR = Math.max(...MATCHUPS.filter(m => m.score > 0).map(m => m.year));
+let SEASON_YEAR = CURRENT_YEAR;   // season shown on the Season tab (dropdown); records/all-time views always use CURRENT_YEAR
+// Seasons with the same 14-week + 3-week playoff format and full game-level data (2021 onward)
+const SEASON_CHOICES = [...new Set(MATCHUPS.filter(m => m.year >= 2021 && m.score > 0 && m.opponent).map(m => m.year))].sort((a, b) => b - a);
 
 function seasonGames() { return MATCHUPS.filter(m => m.year === SEASON_YEAR && m.score > 0 && m.opponent); }
 
@@ -1823,7 +1828,7 @@ function seasonTable(games) {
 
 // ══════════════════════════════════════════════════════
 // PLAYOFF BRACKET (Season tab; shown only in playoff weeks 15-17)
-// 6 teams: top 2 get byes. Wk 15: 3v6, 4v5. Wk 16: semis (1 and 2 join, reseeded). Wk 17: final.
+// 6 teams: top 2 get byes. Wk 15: 3v6, 4v5. Wk 16: semis (4/5 winner plays 1, 3/6 winner plays 2). Wk 17: final.
 // Real pairings and scores override the projection as soon as the sheet/ESPN has them.
 // ══════════════════════════════════════════════════════
 function renderBracket(games) {
@@ -1834,6 +1839,7 @@ function renderBracket(games) {
   if (curWk < 15 || curWk > 17 || !reg.length) { sec.style.display = 'none'; return; }
   const seeds = seasonTable(reg).slice(0, PLAYOFF_TEAMS).map(r => r.owner);
   const seedOf = o => seeds.indexOf(o) + 1;
+  const mu = seasonModel(reg);
   const inB = o => seeds.includes(o);
 
   // actual result for a pair in a week: {a, b, ap, bp, final, live}
@@ -1859,22 +1865,19 @@ function renderBracket(games) {
     const r = find(wk, x, y);
     const g = { a: x, b: y, ap: r ? r.ap : null, bp: r ? r.bp : null, live: !!(r && r.live), winner: null };
     if (r && r.final && r.ap !== r.bp) g.winner = r.ap > r.bp ? x : y;
+    if (!g.winner && mu[x] != null && mu[y] != null) { const lv = LIVE && LIVE.year === SEASON_YEAR && LIVE.week === wk ? LIVE : null; g.pa = pairProb(mu, x, y, lv); }
     return g;
   };
   const pickPair = (wk, ...cands) => { const sp = sched(wk); return sp.find(p => cands.every(c => !c || p.includes(c))) || null; };
 
-  // Round 1 (wk 15): 3v6, 4v5
+  // Round 1 (wk 15): 3v6, 4v5. Fixed bracket: 4/5 winner plays seed 1, 3/6 winner plays seed 2.
   const r1 = [mk(seeds[2], seeds[5], 15), mk(seeds[3], seeds[4], 15)];
   const win = g => g && g.winner;
-  // Semis (wk 16): scheduled pairings win out; otherwise project by reseeding
-  const w1 = win(r1[0]), w2 = win(r1[1]);
-  const rest = [w1, w2].filter(Boolean).sort((x, y) => seedOf(x) - seedOf(y));
-  const semis = [];
-  [seeds[0], seeds[1]].forEach((top, i) => {
+  // Semis (wk 16): scheduled pairings win out; otherwise project from round-1 winners
+  const semis = [[seeds[0], win(r1[1])], [seeds[1], win(r1[0])]].map(([top, adv]) => {
     const sp = pickPair(16, top);
-    let opp = sp ? sp.find(o => o !== top) : null, proj = false;
-    if (!opp) { proj = true; opp = i === 0 ? rest[rest.length - 1] : (rest.length > 1 ? rest[0] : null); }
-    const g = mk(top, opp, 16); g.proj = proj; semis.push(g);
+    const opp = sp ? sp.find(o => o !== top) : adv;
+    const g = mk(top, opp, 16); g.proj = !sp; return g;
   });
   // Final (wk 17)
   const sf = semis.map(win);
@@ -1882,10 +1885,10 @@ function renderBracket(games) {
   const fin = mk(sp17 ? sp17[0] : sf[0], sp17 ? sp17[1] : sf[1], 17); fin.proj = !sp17;
   const champ = win(fin);
 
-  const row = (g, o, pts, w) => {
+  const row = (g, o, pts) => {
     if (!o) return `<div class="bk-row"><span class="bk-seed"></span><span class="bk-name bk-tbd">TBD</span><span class="bk-pts"></span></div>`;
     const cls = g.winner ? (g.winner === o ? 'win' : 'lose') : '';
-    return `<div class="bk-row ${cls}"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts">${pts == null ? '' : pts.toFixed(1)}</span></div>`;
+    return `<div class="bk-row ${cls}"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts">${pts == null ? '' : pts.toFixed(1)}</span>${g.pa != null ? `<span class="bk-pct">${Math.round((o === g.a ? g.pa : 1 - g.pa) * 100)}%</span>` : ''}</div>`;
   };
   const game = g => `<div class="bk-game ${g.proj ? 'proj' : ''}">${row(g, g.a, g.ap)}${row(g, g.b, g.bp)}${g.live ? '<div style="padding:2px 9px 4px"><span class="live-badge" style="margin:0">LIVE</span></div>' : ''}</div>`;
   const bye = o => `<div class="bk-game"><div class="bk-row"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts" style="font-size:10px;color:#64748b">BYE</span></div></div>`;
@@ -1893,21 +1896,28 @@ function renderBracket(games) {
   const champHtml = champ ? `<div class="bk-game"><div class="bk-row win"><span class="bk-seed">🏆</span>${logo(champ, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(champ, SEASON_YEAR) || champ}</span></div></div>`
                           : `<div class="bk-game"><div class="bk-row"><span class="bk-seed">🏆</span><span class="bk-name bk-tbd">TBD</span></div></div>`;
   document.getElementById('bracket-wrap').innerHTML = `<div class="bk">
-    ${col('Wk 15 · Round 1', game(r1[0]) + game(r1[1]) + bye(seeds[0]) + bye(seeds[1]))}
+    ${col('Wk 15 · Round 1', bye(seeds[0]) + game(r1[1]) + bye(seeds[1]) + game(r1[0]))}
     ${col('Wk 16 · Semifinals', semis.map(game).join(''))}
     ${col('Wk 17 · Final', game(fin))}
     ${col('Champion', champHtml)}
   </div>`;
-  document.getElementById('bracket-note').innerHTML = '&middot; seeded by wins, then points for &middot; top 2 get a bye &middot; dashed = projected matchup';
+  document.getElementById('bracket-note').innerHTML = '&middot; seeded by wins, then points for &middot; top 2 get a bye &middot; dashed = projected matchup &middot; blue % = chance to win';
   sec.style.display = '';
 }
 
+function setSeasonYear(y) { SEASON_YEAR = y; sharedSim = null; renderSeason(); }
+
 function renderSeason() {
+  const sel = document.getElementById('season-select');
+  if (!sel.options.length) sel.innerHTML = SEASON_CHOICES.map(y => `<option value="${y}">${y}${y === CURRENT_YEAR ? ' (current)' : ''}</option>`).join('');
+  sel.value = SEASON_YEAR;
+  const past = SEASON_YEAR !== CURRENT_YEAR;
+  document.querySelectorAll('#tab-season [data-live-only]').forEach(el => el.style.display = past ? 'none' : '');
   const games = seasonGames();
   const table = seasonTable(games);
   const lastWeek = Math.max(...games.map(m => m.week));
   document.getElementById('season-h1').textContent = `${SEASON_YEAR} Season`;
-  document.getElementById('season-sub').textContent = `Through Week ${lastWeek} · standings, luck, and weekly recap`;
+  document.getElementById('season-sub').textContent = past ? `Final · regular season standings, luck, playoff bracket and weekly recap` : `Through Week ${lastWeek} · standings, luck, and weekly recap`;
 
   renderBracket(games);
   renderSeasonStandings(table, games, lastWeek);
@@ -1969,7 +1979,7 @@ function toggleRecTop() {
 }
 function recCard(title, rows) {
   return `<div class="rec-card"><div class="rec-title">${title}</div><table class="data-table"><tbody>${
-    rows.map((r, i) => `<tr class="${r.cur ? 'rec-new' : ''}"${r.click ? ` onclick="${r.click}" style="cursor:pointer"` : ''}><td class="num" style="color:#334155;width:18px">${i + 1}</td><td>${r.main}${r.cur ? `<span class="rec-pill">${SEASON_YEAR}</span>` : ''}<div class="rec-sub">${r.sub}</div></td><td class="num rec-val">${r.val}</td></tr>`).join('')
+    rows.map((r, i) => `<tr class="${r.cur ? 'rec-new' : ''}"${r.click ? ` onclick="${r.click}" style="cursor:pointer"` : ''}><td class="num" style="color:#334155;width:18px">${i + 1}</td><td>${r.main}${r.cur ? `<span class="rec-pill">${CURRENT_YEAR}</span>` : ''}<div class="rec-sub">${r.sub}</div></td><td class="num rec-val">${r.val}</td></tr>`).join('')
   }</tbody></table></div>`;
 }
 const retiredTag = o => isCurrent(o) ? '' : ' <span style="font-size:9px;color:#334155">retired</span>';
@@ -2018,7 +2028,7 @@ function renderRecords() {
   const game = (g, who, val, title) => { const me = who === 'w' ? g.w : g.l, other = who === 'w' ? g.l : g.w;
     return { main: `${me}${retiredTag(me)}${teamTag(me, g.year)}`,
       click: `openGameModal(${g.year},${g.week},'${g.w}','${g.l}','${who}','${title}')`,
-      sub: `${gk(g.year, g.week)} · ${who === 'w' ? 'beat' : 'lost to'} ${other}${teamOf(other, g.year) ? ` (${teamOf(other, g.year)})` : ''} · ${fmt1(g.ws)}–${fmt1(g.ls)}`, val, cur: g.year === SEASON_YEAR }; };
+      sub: `${gk(g.year, g.week)} · ${who === 'w' ? 'beat' : 'lost to'} ${other}${teamOf(other, g.year) ? ` (${teamOf(other, g.year)})` : ''} · ${fmt1(g.ws)}–${fmt1(g.ls)}`, val, cur: g.year === CURRENT_YEAR }; };
   const top = (arr, key, dir) => [...arr].sort((a, b) => dir * (a[key] - b[key])).slice(0, REC_N);
   document.getElementById('rec-games').innerHTML = [
     recCard('Highest score',        top(G, 'ws', -1).map(g => game(g, 'w', fmt1(g.ws), 'Highest score'))),
@@ -2033,7 +2043,7 @@ function renderRecords() {
   // Streaks
   const st = streakRecords();
   const sRows = arr => arr.sort((a, b) => b.len - a.len || gameOrder(b.end) - gameOrder(a.end)).slice(0, REC_N).map(r => ({
-    main: r.owner + retiredTag(r.owner), sub: `${gk(r.start.year, r.start.week)} – ${gk(r.end.year, r.end.week)}`, val: r.len, cur: r.end.year === SEASON_YEAR }));
+    main: r.owner + retiredTag(r.owner), sub: `${gk(r.start.year, r.start.week)} – ${gk(r.end.year, r.end.week)}`, val: r.len, cur: r.end.year === CURRENT_YEAR }));
   document.getElementById('rec-streaks').innerHTML = [
     recCard('Longest winning streaks', sRows(st.W)),
     recCard('Longest losing streaks',  sRows(st.L)),
@@ -2063,7 +2073,7 @@ function renderRecords() {
       <td class="num">${o.w}</td><td class="num">${fmt1(o.exp)}</td><td class="num ${cls}">${sgn(o.luck)}</td>
       <td class="num ${cls}">${sgn(o.luck / o.seasons, 2)}</td></tr>`; }).join('');
   const full = LR.filter(r => r.g >= 13);
-  const lRows = arr => arr.slice(0, REC_N).map(r => ({ main: r.owner + retiredTag(r.owner) + teamTag(r.owner, r.year), sub: `${r.year} · ${r.w} wins vs ${fmt1(r.exp)} expected`, val: sgn(r.luck), cur: r.year === SEASON_YEAR }));
+  const lRows = arr => arr.slice(0, REC_N).map(r => ({ main: r.owner + retiredTag(r.owner) + teamTag(r.owner, r.year), sub: `${r.year} · ${r.w} wins vs ${fmt1(r.exp)} expected`, val: sgn(r.luck), cur: r.year === CURRENT_YEAR }));
   document.getElementById('rec-luck').innerHTML =
     recCard('Luckiest seasons',   lRows([...full].sort((a, b) => b.luck - a.luck))) +
     recCard('Unluckiest seasons', lRows([...full].sort((a, b) => a.luck - b.luck)));
@@ -3259,7 +3269,7 @@ function init() {
 
   // Tabs 3 + 4 — charts deferred until tab is opened
   buildOwnerSelect();
-  document.getElementById('season-tab-btn').textContent = `${SEASON_YEAR} Season`;
+  document.getElementById('season-tab-btn').textContent = `${CURRENT_YEAR} Season`;
   // Playoff Path lives only at /playoffs (no toolbar button)
   if (ON_PLAYOFFS && !location.hash.slice(1)) history.replaceState(null, '', '#path');
   if (!location.hash.slice(1)) history.replaceState(null, '', '#season');  // default landing view: current season (recap + weekly scores)
