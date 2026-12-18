@@ -75,7 +75,8 @@ h1 { font-size: 20px; font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
 /* ── BADGES ── */
 .badge { display: inline-block; border-radius: 3px; padding: 2px 7px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; }
 .badge-champ  { background: #3b2800; color: #fcd34d; }
-.badge-playoff { background: #1a2a1a; color: #4ade80; }
+.badge-playoff { background: #111c15; color: #6b9a7a; }   /* made the playoffs: muted, not a highlight */
+.badge-honor { background: #0f2a18; color: #4ade80; }   /* bright green: Reg Season #1, Most Pts */
 .badge-reg    { background: #1e2433; color: #475569; }
 .badge-win    { background: #14532d; color: #86efac; }
 .badge-loss   { background: #450a0a; color: #f87171; }
@@ -1299,8 +1300,8 @@ function renderHistScatter(seasons, yr) {
   const datasets = seasons.filter(s => useX(s) && useY(s)).map(s => ({
     label: `${s.owner} ${s.season}`, ownerKey: s.owner, season: s.season,
     data: [{ x: useX(s), y: useY(s), season: s.season, owner: s.owner, team: s.team_name, wins: s.wins, losses: s.losses }],
-    backgroundColor: ownerColor(s.owner, s.season) + 'bb',
-    borderColor: ownerColor(s.owner, s.season),
+    backgroundColor: ownerColor(s.owner) + 'bb',
+    borderColor: ownerColor(s.owner),
     borderWidth: 1.5,
     _baseAlphas: { bg: 'bb', border: 'ff' },
   }));
@@ -1437,7 +1438,7 @@ function miniRadar(s, size = 76) {
   const c = size / 2, R = c - 14, MAX = 1.6, n = RADAR_POS.length;
   const pt = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [c + Math.cos(a) * R * f, c + Math.sin(a) * R * f]; };
   const poly = f => RADAR_POS.map((_, i) => pt(i, f(i)).join(',')).join(' ');
-  const col = ownerColor(s.owner, s.season);
+  const col = ownerColor(s.owner);
   const spokes = RADAR_POS.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#1e293b"/>`; }).join('');
   const labels = RADAR_POS.map((p, i) => { const [x, y] = pt(i, 1 + 9 / R); return `<text x="${x}" y="${y}" fill="#475569" font-size="7" text-anchor="middle" dominant-baseline="central">${p === 'D/ST' ? 'DST' : p}</text>`; }).join('');
   const tip = RADAR_POS.map(p => `${p} ${v[p] == null ? '-' : v[p].toFixed(2)}x`).join(' | ');
@@ -1488,13 +1489,13 @@ function seasonCardHtml(s) {
   const inProgress = s.finish == null;
   const badge = inProgress ? 'badge-reg' : isChamp ? 'badge-champ' : isPlayoff ? 'badge-playoff' : 'badge-reg';
   const badgeText = inProgress ? 'In progress' : isChamp ? 'Champion' : isPlayoff ? 'Playoffs' : `#${finish}`;
-  const color = ownerColor(s.owner, s.season);
+  const color = ownerColor(s.owner);
   return `<div class="season-card" data-owner="${s.owner}" data-season="${s.season}" onclick="setActiveOwner('${s.owner}')" style="border-top: 2px solid ${color}40;cursor:pointer">
       <div class="card-head">${logo(s.owner, s.season, 40)}<div><div class="card-team">${s.team_name || '\u2014'}</div>
       <div class="card-owner" style="color:${color}">${s.owner} \u00b7 ${s.season}</div></div></div>
       <div class="card-wl">${s.wins??'\u2014'}\u2013${s.losses??'\u2014'}</div>
       <div class="card-pts">PF <span>${fmt1(s.points_for)}</span> &nbsp;\u00b7&nbsp; PA <span>${fmt1(s.points_against)}</span></div>
-      <div style="margin-bottom:8px"><span class="badge ${badge}">${badgeText}</span>${s.reg_season_finish === 1 ? ' <span class="badge badge-champ" title="First place, regular season">#1 Reg Season</span>' : ''}${s.reg_season_pts_rank === 1 ? ' <span class="badge badge-playoff" title="Most points scored, regular season">Most Pts</span>' : ''}</div>
+      <div style="margin-bottom:8px"><span class="badge ${badge}">${badgeText}</span>${s.reg_season_finish === 1 ? ' <span class="badge badge-honor" title="First place, regular season">#1 Reg Season</span>' : ''}${s.reg_season_pts_rank === 1 ? ' <span class="badge badge-honor" title="Most points scored, regular season">Most Pts</span>' : ''}</div>
       <div class="card-bottom"><div class="card-players">${lineupHtml(s)}</div>${miniRadar(s)}</div>
     </div>`;
 }
@@ -1552,7 +1553,7 @@ function renderBadLuck() {
     const gap = s.reg_season_finish - s.reg_season_pts_rank;
     return `<tr data-owner="${s.owner}" onclick="setActiveOwner('${s.owner}')">
       <td>${s.season}</td>
-      <td><span class="owner-dot" style="background:${ownerColor(s.owner, s.season)}"></span>${s.owner}</td>
+      <td><span class="owner-dot" style="background:${ownerColor(s.owner)}"></span>${s.owner}</td>
       <td style="color:#94a3b8">${s.team_name}</td>
       <td class="num">#${s.reg_season_pts_rank}</td>
       <td class="num">#${s.reg_season_finish}</td>
@@ -1605,7 +1606,7 @@ function ownerBadges(done, agg) {
   const b = (cls, icon, label, n, tip) => `<span class="badge ${cls} oh-badge" title="${tip}">${icon} ${label}${n > 1 ? ` \u00d7${n}` : ''}</span>`;
   return (reigning ? `<span class="badge badge-champ oh-badge oh-reigning" title="Won the ${lastChamp.season} title, the most recent championship">\ud83d\udc51 Reigning Champion</span>` : '')
     + (champs ? b('badge-champ', '\ud83c\udfc6', champs === 1 ? 'Champion' : `${champs}\u00d7 Champion`, 1, `${champs} league championship${champs === 1 ? '' : 's'}`) : '')
-    + (reg1 ? b('badge-playoff', '\ud83e\udd47', 'Reg Season #1', reg1, `Finished 1st in the regular season ${reg1} time${reg1 === 1 ? '' : 's'}`) : '')
+    + (reg1 ? b('badge-honor', '\ud83e\udd47', 'Reg Season #1', reg1, `Finished 1st in the regular season ${reg1} time${reg1 === 1 ? '' : 's'}`) : '')
     + (pts ? b('badge-reg', '\ud83d\udd25', 'Reg Season Points', pts, `Scored the most regular-season points ${pts} time${pts === 1 ? '' : 's'}`) : '');
 }
 function renderOwner() {
@@ -3214,8 +3215,8 @@ function applyHighlight() {
     chart.data.datasets.forEach(ds => {
       const isActive = !ao || ds.ownerKey === ao;
       const base = ds._baseAlphas || { bg: 'cc', border: 'ff' };
-      ds.backgroundColor = ownerColor(ds.ownerKey, ds.season) + (isActive ? base.bg : '18');
-      ds.borderColor     = ownerColor(ds.ownerKey, ds.season) + (isActive ? 'ff' : '22');
+      ds.backgroundColor = ownerColor(ds.ownerKey) + (isActive ? base.bg : '18');
+      ds.borderColor     = ownerColor(ds.ownerKey) + (isActive ? 'ff' : '22');
     });
     chart.update('none');
   });
