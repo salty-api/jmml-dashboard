@@ -193,6 +193,20 @@ table.hm tr.dimmed { opacity: 0.15; }
 .pv-prob span { background: #4ade80; } .pv-prob span + span { background: #f87171; border-left: 2px solid #111520; box-sizing: border-box; flex: none; padding-left: 8px; text-align: left; }
 .pv-prob-lbl { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
 .pv-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0 8px; } .pv-live span:last-child { text-align: right; } .pv-live .lead { color: #4ade80; } .pv-live .trail { color: #94a3b8; }
+.bk { display: grid; grid-template-columns: repeat(4, minmax(190px, 1fr)); gap: 18px; overflow-x: auto; padding-bottom: 6px; }
+.bk-col { display: flex; flex-direction: column; gap: 6px; min-width: 190px; }
+.bk-body { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 12px; }
+.bk-head { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 2px; }
+.bk-game { background: #111520; border: 1px solid #1e293b; border-radius: 6px; overflow: hidden; }
+.bk-game.proj { border-style: dashed; opacity: .75; }
+.bk-row { display: flex; align-items: center; gap: 7px; padding: 6px 9px; font-size: 12px; color: #94a3b8; border-bottom: 1px solid #1e293b; }
+.bk-row:last-child { border-bottom: none; }
+.bk-row.win { color: #f8fafc; font-weight: 700; background: #0f1f17; }
+.bk-row.lose { color: #475569; }
+.bk-seed { width: 14px; font-size: 10px; color: #64748b; text-align: center; }
+.bk-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-pts { font-variant-numeric: tabular-nums; }
+.bk-tbd { color: #475569; font-style: italic; }
 .live-badge { display: inline-block; background: #7f1d1d; color: #fca5a5; font-size: 9px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
 .pv-h2h { font-size: 10.5px; color: #64748b; line-height: 1.5; }
 .share-btn { margin-left: auto; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 6px; cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -607,6 +621,11 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
 <div class="tab-panel" id="tab-season">
   <h1 id="season-h1">Season</h1>
   <p class="subtitle" id="season-sub"></p>
+
+  <div class="section" id="bracket-section" style="display:none">
+    <div class="section-title">Playoff Bracket <span id="bracket-note" style="font-weight:400;text-transform:none;font-size:10px;color:#334155"></span></div>
+    <div id="bracket-wrap"></div>
+  </div>
 
   <div class="section chart-row">
     <div>
@@ -1802,6 +1821,87 @@ function seasonTable(games) {
     .sort((a, b) => b.w - a.w || b.pf - a.pf);
 }
 
+// ══════════════════════════════════════════════════════
+// PLAYOFF BRACKET (Season tab; shown only in playoff weeks 15-17)
+// 6 teams: top 2 get byes. Wk 15: 3v6, 4v5. Wk 16: semis (1 and 2 join, reseeded). Wk 17: final.
+// Real pairings and scores override the projection as soon as the sheet/ESPN has them.
+// ══════════════════════════════════════════════════════
+function renderBracket(games) {
+  const sec = document.getElementById('bracket-section');
+  const playedWk = games.length ? Math.max(...games.map(m => m.week)) : 0;
+  const curWk = Math.max(playedWk, LIVE && LIVE.year === SEASON_YEAR ? LIVE.week : 0);
+  const reg = games.filter(m => m.game_type !== 'Playoffs');
+  if (curWk < 15 || curWk > 17 || !reg.length) { sec.style.display = 'none'; return; }
+  const seeds = seasonTable(reg).slice(0, PLAYOFF_TEAMS).map(r => r.owner);
+  const seedOf = o => seeds.indexOf(o) + 1;
+  const inB = o => seeds.includes(o);
+
+  // actual result for a pair in a week: {a, b, ap, bp, final, live}
+  const find = (wk, x, y) => {
+    const m = MATCHUPS.find(m => m.year === SEASON_YEAR && m.week === wk && m.owner === x && m.opponent === y && m.score > 0);
+    if (m) return { ap: m.score, bp: m.opp_score, final: true };
+    if (LIVE && LIVE.year === SEASON_YEAR && LIVE.week === wk) {
+      const g = LIVE.games.find(g => (g.a === x && g.b === y) || (g.a === y && g.b === x));
+      if (g) return g.a === x ? { ap: g.a_pts, bp: g.b_pts, final: false, live: true } : { ap: g.b_pts, bp: g.a_pts, final: false, live: true };
+    }
+    return null;
+  };
+  // scheduled opponents in week wk among bracket teams (sheet first, then ESPN schedule)
+  const sched = wk => {
+    const pairs = [];
+    const add = (x, y) => { if (inB(x) && inB(y) && !pairs.some(p => p.includes(x) || p.includes(y))) pairs.push([x, y]); };
+    MATCHUPS.filter(m => m.year === SEASON_YEAR && m.week === wk && m.opponent).forEach(m => add(m.owner, m.opponent));
+    if (LIVE && LIVE.year === SEASON_YEAR && LIVE.schedule) LIVE.schedule.filter(g => g.week === wk).forEach(g => add(g.a, g.b));
+    return pairs;
+  };
+  const mk = (x, y, wk) => {
+    if (!x || !y) return { a: x, b: y, tbd: true };
+    const r = find(wk, x, y);
+    const g = { a: x, b: y, ap: r ? r.ap : null, bp: r ? r.bp : null, live: !!(r && r.live), winner: null };
+    if (r && r.final && r.ap !== r.bp) g.winner = r.ap > r.bp ? x : y;
+    return g;
+  };
+  const pickPair = (wk, ...cands) => { const sp = sched(wk); return sp.find(p => cands.every(c => !c || p.includes(c))) || null; };
+
+  // Round 1 (wk 15): 3v6, 4v5
+  const r1 = [mk(seeds[2], seeds[5], 15), mk(seeds[3], seeds[4], 15)];
+  const win = g => g && g.winner;
+  // Semis (wk 16): scheduled pairings win out; otherwise project by reseeding
+  const w1 = win(r1[0]), w2 = win(r1[1]);
+  const rest = [w1, w2].filter(Boolean).sort((x, y) => seedOf(x) - seedOf(y));
+  const semis = [];
+  [seeds[0], seeds[1]].forEach((top, i) => {
+    const sp = pickPair(16, top);
+    let opp = sp ? sp.find(o => o !== top) : null, proj = false;
+    if (!opp) { proj = true; opp = i === 0 ? rest[rest.length - 1] : (rest.length > 1 ? rest[0] : null); }
+    const g = mk(top, opp, 16); g.proj = proj; semis.push(g);
+  });
+  // Final (wk 17)
+  const sf = semis.map(win);
+  const sp17 = sched(17)[0];
+  const fin = mk(sp17 ? sp17[0] : sf[0], sp17 ? sp17[1] : sf[1], 17); fin.proj = !sp17;
+  const champ = win(fin);
+
+  const row = (g, o, pts, w) => {
+    if (!o) return `<div class="bk-row"><span class="bk-seed"></span><span class="bk-name bk-tbd">TBD</span><span class="bk-pts"></span></div>`;
+    const cls = g.winner ? (g.winner === o ? 'win' : 'lose') : '';
+    return `<div class="bk-row ${cls}"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts">${pts == null ? '' : pts.toFixed(1)}</span></div>`;
+  };
+  const game = g => `<div class="bk-game ${g.proj ? 'proj' : ''}">${row(g, g.a, g.ap)}${row(g, g.b, g.bp)}${g.live ? '<div style="padding:2px 9px 4px"><span class="live-badge" style="margin:0">LIVE</span></div>' : ''}</div>`;
+  const bye = o => `<div class="bk-game"><div class="bk-row"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts" style="font-size:10px;color:#64748b">BYE</span></div></div>`;
+  const col = (title, inner) => `<div class="bk-col"><div class="bk-head">${title}</div><div class="bk-body">${inner}</div></div>`;
+  const champHtml = champ ? `<div class="bk-game"><div class="bk-row win"><span class="bk-seed">🏆</span>${logo(champ, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(champ, SEASON_YEAR) || champ}</span></div></div>`
+                          : `<div class="bk-game"><div class="bk-row"><span class="bk-seed">🏆</span><span class="bk-name bk-tbd">TBD</span></div></div>`;
+  document.getElementById('bracket-wrap').innerHTML = `<div class="bk">
+    ${col('Wk 15 · Round 1', game(r1[0]) + game(r1[1]) + bye(seeds[0]) + bye(seeds[1]))}
+    ${col('Wk 16 · Semifinals', semis.map(game).join(''))}
+    ${col('Wk 17 · Final', game(fin))}
+    ${col('Champion', champHtml)}
+  </div>`;
+  document.getElementById('bracket-note').innerHTML = '&middot; seeded by wins, then points for &middot; top 2 get a bye &middot; dashed = projected matchup';
+  sec.style.display = '';
+}
+
 function renderSeason() {
   const games = seasonGames();
   const table = seasonTable(games);
@@ -1809,6 +1909,7 @@ function renderSeason() {
   document.getElementById('season-h1').textContent = `${SEASON_YEAR} Season`;
   document.getElementById('season-sub').textContent = `Through Week ${lastWeek} · standings, luck, and weekly recap`;
 
+  renderBracket(games);
   renderSeasonStandings(table, games, lastWeek);
   renderOdds(games, table);
   renderPreview(games, table, lastWeek);
