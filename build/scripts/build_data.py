@@ -305,6 +305,16 @@ def patch_matchups(matchups):
             m["opponent"], m["score"], m["opp_score"], m["result"] = "Ewert", 70.5, 112.66, 0
         if m["year"] == 2023 and m["week"] == 12 and m["owner"] == "Ewert":
             m["opponent"], m["opp_score"] = "Shep", 70.5
+    # 2024 wk15: the sheet has Salty's score blank and the byes (T-How, Riley) paired with Salty / Rooney/Jackson.
+    # ESPN: Salty 142.2 beat Tayski 86.08; T-How and Riley had byes.
+    for m in matchups:
+        if m["year"] != 2024 or m["week"] != 15: continue
+        if m["owner"] in ("T-How", "Riley"):
+            m["opponent"], m["score"], m["opp_score"], m["result"] = "", 0.0, 0.0, 0
+        elif m["owner"] == "Salty":
+            m["opponent"], m["score"], m["opp_score"], m["result"] = "Tayski", 142.2, 86.08, 1
+        elif m["owner"] == "Tayski":
+            m["opponent"], m["score"], m["opp_score"], m["result"] = "Salty", 86.08, 142.2, 0
 
 
 def fix_regular_season_records(seasons, matchups):

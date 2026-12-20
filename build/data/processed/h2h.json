@@ -186,10 +186,10 @@
   {
     "owner": "Salty",
     "opponent": "Tayski",
-    "wins": 14,
+    "wins": 15,
     "losses": 6,
-    "pf": 1953.62,
-    "pa": 1727.52
+    "pf": 2095.8199999999997,
+    "pa": 1813.6
   },
   {
     "owner": "Salty",
@@ -794,10 +794,10 @@
   {
     "owner": "Tayski",
     "opponent": "Salty",
-    "wins": 7,
-    "losses": 14,
+    "wins": 6,
+    "losses": 15,
     "pf": 1813.6,
-    "pa": 1953.62
+    "pa": 2095.8199999999997
   },
   {
     "owner": "Tayski",

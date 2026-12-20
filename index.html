@@ -824,7 +824,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
   </dl>
 </details></div>
 
-<script src="/app-data.js?v=2f367e97a7"></script>
+<script src="/app-data.js?v=9e7f6e7e72"></script>
 <script>
 // ══════════════════════════════════════════════════════
 // DATA — SEASONS, MATCHUPS, H2H, META, PLAYERS, LOGOS, LOGO_COLORS come from /app-data.js (built by build_data.py)
@@ -1891,7 +1891,8 @@ function renderBracket(games) {
   });
   // Final (wk 17)
   const sf = semis.map(win);
-  const sp17 = sched(17)[0];
+  // Both semifinal winners known: they play the final (never the 3rd-place game). Otherwise use the schedule, else project.
+  const sp17 = (sf[0] && sf[1]) ? [sf[0], sf[1]] : sched(17).find(p => (!sf[0] || p.includes(sf[0])) && (!sf[1] || p.includes(sf[1])));
   const fin = mk(sp17 ? sp17[0] : sf[0], sp17 ? sp17[1] : sf[1], 17); fin.proj = !sp17;
   const champ = win(fin);
 
