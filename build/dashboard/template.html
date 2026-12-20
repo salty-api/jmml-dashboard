@@ -213,6 +213,12 @@ table.hm tr.dimmed { opacity: 0.15; }
 .bk-pts { font-variant-numeric: tabular-nums; }
 .bk-pct { width: 34px; text-align: right; font-size: 10px; color: #38bdf8; font-variant-numeric: tabular-nums; }
 .bk-tbd { color: #475569; font-style: italic; }
+.pay { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 800; color: #1a1205; flex: none; }
+.pay.gold { background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b); }
+.pay.silver { background: radial-gradient(circle at 35% 30%, #f1f5f9, #94a3b8); }
+.pay.bronze { background: radial-gradient(circle at 35% 30%, #fdba74, #b45309); color: #1c0d02; }
+.bk-pay { display: flex; gap: 10px; align-items: center; font-size: 10px; color: #64748b; margin-bottom: 4px; }
+.bk-pay span.l { display: inline-flex; align-items: center; gap: 4px; }
 .live-badge { display: inline-block; background: #7f1d1d; color: #fca5a5; font-size: 9px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle; }
 .pv-h2h { font-size: 10.5px; color: #64748b; line-height: 1.5; }
 .share-btn { margin-left: auto; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 6px; cursor: pointer; font-family: inherit; white-space: nowrap; }
@@ -1895,11 +1901,17 @@ function renderBracket(games) {
   const sp17 = (sf[0] && sf[1]) ? [sf[0], sf[1]] : sched(17).find(p => (!sf[0] || p.includes(sf[0])) && (!sf[1] || p.includes(sf[1])));
   const fin = mk(sp17 ? sp17[0] : sf[0], sp17 ? sp17[1] : sf[1], 17); fin.proj = !sp17;
   const champ = win(fin);
+  // 3rd-place game (wk 17): the two semifinal losers. Prize money rides on it, so show it with the final.
+  const lose = g => g && g.winner ? (g.winner === g.a ? g.b : g.a) : null;
+  const sl = semis.map(lose);
+  const sp3 = (sl[0] && sl[1]) ? [sl[0], sl[1]] : sched(17).find(p => !(fin.a && p.includes(fin.a)) && !(fin.b && p.includes(fin.b)) && (!sl[0] || p.includes(sl[0])) && (!sl[1] || p.includes(sl[1])));
+  fin.payout = ['gold', 'silver'];
+  const third = mk(sp3 ? sp3[0] : sl[0], sp3 ? sp3[1] : sl[1], 17); third.proj = !sp3; third.payout = ['bronze', null];
 
   const row = (g, o, pts) => {
     if (!o) return `<div class="bk-row"><span class="bk-seed"></span><span class="bk-name bk-tbd">TBD</span><span class="bk-pts"></span></div>`;
     const cls = g.winner ? (g.winner === o ? 'win' : 'lose') : '';
-    return `<div class="bk-row ${cls}"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts">${pts == null ? '' : pts.toFixed(1)}</span>${g.pa != null ? `<span class="bk-pct">${Math.round((o === g.a ? g.pa : 1 - g.pa) * 100)}%</span>` : ''}</div>`;
+    return `<div class="bk-row ${cls}"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts">${pts == null ? '' : pts.toFixed(1)}</span>${(() => { const c = g.winner && g.payout ? (g.winner === o ? g.payout[0] : g.payout[1]) : null; return c ? `<span class="pay ${c}" title="Payout">$</span>` : ''; })()}${g.pa != null ? `<span class="bk-pct">${Math.round((o === g.a ? g.pa : 1 - g.pa) * 100)}%</span>` : ''}</div>`;
   };
   const game = g => `<div class="bk-game ${g.proj ? 'proj' : ''}">${row(g, g.a, g.ap)}${row(g, g.b, g.bp)}${g.live ? '<div style="padding:2px 9px 4px"><span class="live-badge" style="margin:0">LIVE</span></div>' : ''}</div>`;
   const bye = o => `<div class="bk-game"><div class="bk-row"><span class="bk-seed">${seedOf(o)}</span>${logo(o, SEASON_YEAR, 18)}<span class="bk-name">${teamOf(o, SEASON_YEAR) || o}</span><span class="bk-pts" style="font-size:10px;color:#64748b">BYE</span></div></div>`;
@@ -1909,7 +1921,7 @@ function renderBracket(games) {
   document.getElementById('bracket-wrap').innerHTML = `<div class="bk">
     ${col('Wk 15 · Round 1', bye(seeds[0]) + game(r1[1]) + bye(seeds[1]) + game(r1[0]))}
     ${col('Wk 16 · Semifinals', semis.map(game).join(''))}
-    ${col('Wk 17 · Final', game(fin))}
+    ${col('Wk 17 · Final', '<div class="bk-pay"><span class="l"><span class="pay gold">$</span>1st</span><span class="l"><span class="pay silver">$</span>2nd</span></div>' + game(fin) + '<div class="bk-head" style="margin-top:10px">3rd place game</div><div class="bk-pay"><span class="l"><span class="pay bronze">$</span>3rd</span></div>' + game(third))}
     ${col('Champion', champHtml)}
   </div>`;
   document.getElementById('bracket-note').innerHTML = '&middot; seeded by wins, then points for &middot; top 2 get a bye &middot; dashed = projected matchup &middot; blue % = chance to win';
