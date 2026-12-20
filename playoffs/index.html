@@ -1842,7 +1842,12 @@ function renderBracket(games) {
   const curWk = Math.max(playedWk, LIVE && LIVE.year === SEASON_YEAR ? LIVE.week : 0);
   const reg = games.filter(m => m.game_type !== 'Playoffs');
   if (curWk < 15 || curWk > 17 || !reg.length) { sec.style.display = 'none'; return; }
-  const seeds = seasonTable(reg).slice(0, PLAYOFF_TEAMS).map(r => r.owner);
+  let seeds = seasonTable(reg).slice(0, PLAYOFF_TEAMS).map(r => r.owner);
+  if (SEASON_YEAR !== CURRENT_YEAR) {   // completed seasons: use the sheet's actual seeds (includes retired owners)
+    const sheet = SEASONS.filter(x => x.season === SEASON_YEAR && x.reg_season_finish && x.reg_season_finish <= PLAYOFF_TEAMS)
+      .sort((a, b) => a.reg_season_finish - b.reg_season_finish).map(x => x.owner);
+    if (sheet.length === PLAYOFF_TEAMS) seeds = sheet;
+  }
   const seedOf = o => seeds.indexOf(o) + 1;
   const mu = seasonModel(reg);
   const inB = o => seeds.includes(o);
