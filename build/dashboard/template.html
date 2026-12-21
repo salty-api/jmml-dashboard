@@ -213,6 +213,20 @@ table.hm tr.dimmed { opacity: 0.15; }
 .bk-pts { font-variant-numeric: tabular-nums; }
 .bk-pct { width: 34px; text-align: right; font-size: 10px; color: #38bdf8; font-variant-numeric: tabular-nums; }
 .bk-tbd { color: #475569; font-style: italic; }
+.champ { display: flex; align-items: stretch; gap: 22px; background: linear-gradient(135deg,#1a1405 0%,#111520 55%); border: 1px solid #6b5416; border-radius: 10px; padding: 16px 20px; overflow-x: auto; }
+.champ-id { display: flex; align-items: center; gap: 14px; min-width: 230px; }
+.champ-crown { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #fcd34d; font-weight: 800; }
+.champ-team { font-size: 20px; font-weight: 800; color: #f8fafc; line-height: 1.15; }
+.champ-owner { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+.champ-stats { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 22px; align-content: center; padding: 0 22px; border-left: 1px solid #2a2410; border-right: 1px solid #2a2410; }
+.champ-stat .v { font-size: 16px; font-weight: 700; color: #f8fafc; font-variant-numeric: tabular-nums; }
+.champ-stat .v.gold { color: #fcd34d; }
+.champ-stat .l { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+.champ-roster { flex: 1; min-width: 480px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: minmax(150px, 1fr); gap: 6px 22px; align-content: center; }
+.champ-p { display: flex; gap: 6px; align-items: baseline; font-size: 11px; color: #cbd5e1; white-space: nowrap; overflow: hidden; }
+.champ-p .sl { width: 30px; flex: none; font-size: 9px; color: #64748b; font-weight: 700; }
+.champ-p .nm { overflow: hidden; text-overflow: ellipsis; }
+.champ-p .pt { margin-left: auto; color: #64748b; font-variant-numeric: tabular-nums; }
 .pay { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 800; color: #1a1205; flex: none; }
 .pay.gold { background: radial-gradient(circle at 35% 30%, #fde68a, #f59e0b); }
 .pay.silver { background: radial-gradient(circle at 35% 30%, #f1f5f9, #94a3b8); }
@@ -637,6 +651,11 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><h1 id="season-h1" style="margin:0">Season</h1>
     <select id="season-select" onchange="setSeasonYear(+this.value)" aria-label="Season" style="background:#111520;color:#e2e8f0;border:1px solid #1e293b;border-radius:6px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer"></select></div>
   <p class="subtitle" id="season-sub"></p>
+
+  <div class="section" id="champion-section" style="display:none">
+    <div class="section-title">Champion</div>
+    <div id="champion-wrap"></div>
+  </div>
 
   <div class="section" id="bracket-section" style="display:none">
     <div class="section-title">Playoff Bracket <span id="bracket-note" style="font-weight:400;text-transform:none;font-size:10px;color:#334155"></span></div>
@@ -1850,7 +1869,7 @@ function renderBracket(games) {
   const playedWk = games.length ? Math.max(...games.map(m => m.week)) : 0;
   const curWk = Math.max(playedWk, LIVE && LIVE.year === SEASON_YEAR ? LIVE.week : 0);
   const reg = games.filter(m => m.game_type !== 'Playoffs');
-  if (curWk < 15 || curWk > 17 || !reg.length) { sec.style.display = 'none'; return; }
+  if (curWk < 15 || curWk > 17 || !reg.length) { sec.style.display = 'none'; document.getElementById('champion-section').style.display = 'none'; return; }
   let seeds = seasonTable(reg).slice(0, PLAYOFF_TEAMS).map(r => r.owner);
   if (SEASON_YEAR !== CURRENT_YEAR) {   // completed seasons: use the sheet's actual seeds (includes retired owners)
     const sheet = SEASONS.filter(x => x.season === SEASON_YEAR && x.reg_season_finish && x.reg_season_finish <= PLAYOFF_TEAMS)
@@ -1928,7 +1947,37 @@ function renderBracket(games) {
     <div class="bk-col"><div class="bk-head">Champion</div><div class="bk-body">${champHtml}</div>
       <div class="bk-third"><div class="bk-head">3rd place</div>${game(third)}</div></div>
   </div>`;
+  renderChampion(fin.winner && fin.ap != null ? fin.winner : null, reg);
   document.getElementById('bracket-note').innerHTML = '&middot; seeded by wins, then points for &middot; top 2 get a bye &middot; dashed = projected matchup &middot; blue % = chance to win';
+  sec.style.display = '';
+}
+
+// Champion module: shown only once the final (wk 17) has a winner.
+function renderChampion(champ, reg) {
+  const sec = document.getElementById('champion-section');
+  if (!champ) { sec.style.display = 'none'; return; }
+  const ss = SEASONS.find(x => x.season === SEASON_YEAR && x.owner === champ) || {};
+  const row = seasonTable(reg).find(r => r.owner === champ) || {};
+  const seedRank = seasonTable(reg).findIndex(r => r.owner === champ) + 1;
+  const w = row.w ?? ss.wins, l = row.l ?? ss.losses, pf = row.pf ?? ss.points_for;
+  const ppg = row.ppg ?? (w + l ? pf / (w + l) : null);
+  const won = ss.won != null ? '$' + Math.round(ss.won).toLocaleString() : 'Pending';
+  const wonLbl = ss.finish == null ? 'Winnings to date' : 'Total winnings';
+  const stat = (v, l, c) => `<div class="champ-stat"><div class="v ${c || ''}">${v}</div><div class="l">${l}</div></div>`;
+  const ros = (rosterFor(SEASON_YEAR, champ) || []).filter(p => p.lineup_slot !== 'Bench' && p.lineup_slot !== 'IR');
+  document.getElementById('champion-wrap').innerHTML = `<div class="champ">
+    <div class="champ-id">${logo(champ, SEASON_YEAR, 64)}<div><div class="champ-crown">🏆 ${SEASON_YEAR} Champion</div>
+      <div class="champ-team">${teamOf(champ, SEASON_YEAR) || champ}</div><div class="champ-owner">${champ}</div></div></div>
+    <div class="champ-stats">
+      ${stat(`${w}–${l}`, 'Reg season record')}
+      ${stat(seedRank ? '#' + seedRank : '—', 'Reg season finish')}
+      ${stat(won, wonLbl, 'gold')}
+      ${stat(Math.round(pf).toLocaleString(), 'Points for')}
+      ${stat(ppg != null ? fmt1(ppg) : '—', 'Points / game')}
+      ${stat(row.luck != null ? (row.luck >= 0 ? '+' : '') + row.luck.toFixed(1) : '—', 'Luck (wins vs exp.)')}
+    </div>
+    <div class="champ-roster">${ros.map(p => `<div class="champ-p"><span class="sl">${p.lineup_slot === 'FLEX' ? 'FLX' : p.lineup_slot}</span><span class="nm">${p.player}</span><span class="pt">${p.season_points != null ? fmt1(p.season_points) : ''}</span></div>`).join('') || '<span style="color:#64748b;font-size:11px">Roster not available yet</span>'}</div>
+  </div>`;
   sec.style.display = '';
 }
 
