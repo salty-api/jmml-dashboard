@@ -1992,7 +1992,7 @@ function renderSeason() {
   const games = seasonGames();
   const table = seasonTable(games);
   const lastWeek = Math.max(...games.map(m => m.week));
-  document.getElementById('season-h1').textContent = `${SEASON_YEAR} Season`;
+  document.getElementById('season-h1').textContent = 'Season';
   document.getElementById('season-sub').textContent = past ? `Final · regular season standings, luck, playoff bracket and weekly recap` : `Through Week ${lastWeek} · standings, luck, and weekly recap`;
 
   renderBracket(games);
