@@ -611,7 +611,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <div class="section-title">Luck All-Time <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; actual wins vs. expected wins if every team played every other team each week (regular season)</span></div>
     <div class="chart-row">
       <div><div class="chart-wrap" style="height:380px"><canvas id="luck-alltime"></canvas></div>
-        <p style="font-size:10px;color:#334155;margin-top:6px">Green = lucky &middot; red = unlucky &middot; current owners</p></div>
+        <p style="font-size:10px;color:#334155;margin-top:6px">X = all-play win % &middot; Y = actual win % &middot; above the dashed line = the schedule helped &middot; current owners, all seasons</p></div>
       <div><table class="data-table"><thead><tr><th>Owner</th><th class="num">Actual W</th><th class="num">Expected W</th><th class="num">Luck</th><th class="num">Per season</th></tr></thead><tbody id="luck-alltime-body"></tbody></table></div>
     </div>
     <div class="section-title" style="margin-top:24px">All-Play % by Team Season <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; every full regular season, actual win % vs. all-play win %</span></div>
@@ -2153,15 +2153,32 @@ function renderRecords() {
   const owners = META.current_owners.map(o => per[o]).filter(Boolean).map(a => ({ ...a, luck: a.w - a.exp, seasons: Math.max(1, Math.round(a.seasons)) }))
     .sort((a, b) => b.luck - a.luck);
   destroyChart('luck-alltime');
+  const oWin = o => { const g = LR.filter(r => r.owner === o.owner).reduce((a, r) => a + r.g, 0); return { g, x: o.exp / g * 100, y: o.w / g * 100 }; };
+  const oPts = owners.map(o => { const t = oWin(o); return { ...o, ...t, x: +t.x.toFixed(1), y: +t.y.toFixed(1), pts: (o.luck / t.g) * 100 }; });
+  const oAll = oPts.flatMap(d => [d.x, d.y]);
+  const oLo = Math.max(0, Math.floor((Math.min(...oAll) - 3) / 5) * 5), oHi = Math.min(100, Math.ceil((Math.max(...oAll) + 3) / 5) * 5);
+  const oDiag = { id: 'luckAllDiag', beforeDatasetsDraw(chart) {
+    const { ctx, scales: { x, y } } = chart;
+    ctx.save(); ctx.strokeStyle = '#475569'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x.getPixelForValue(oLo), y.getPixelForValue(oLo)); ctx.lineTo(x.getPixelForValue(oHi), y.getPixelForValue(oHi)); ctx.stroke();
+    ctx.setLineDash([]); ctx.font = '10px system-ui'; ctx.fillStyle = '#475569'; ctx.textAlign = 'left';
+    ctx.fillText('Lucky (win % above all-play %)', x.getPixelForValue(oLo) + 8, y.getPixelForValue(oHi) + 14);
+    ctx.textAlign = 'right'; ctx.fillText('Unlucky', x.getPixelForValue(oHi) - 8, y.getPixelForValue(oLo) - 8);
+    ctx.restore(); } };
   chartInstances['luck-alltime'] = new Chart(document.getElementById('luck-alltime'), {
-    type: 'bar',
-    data: { labels: owners.map(o => o.owner), datasets: [{ data: owners.map(o => +o.luck.toFixed(1)), borderRadius: 2,
-      backgroundColor: owners.map(o => o.luck >= 0 ? '#4ade80aa' : '#f87171aa') }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const o = owners[c.dataIndex];
-        return `Luck ${sgn(o.luck)} (${o.w} actual vs ${fmt1(o.exp)} expected)`; } } } },
-      scales: { x: { grid: { color: '#1a2030' }, ticks: { color: '#475569' }, title: { display: true, text: 'Actual wins − expected wins', color: '#334155' } },
-                y: { grid: { display: false }, ticks: { color: '#94a3b8' } } } },
+    type: 'scatter',
+    data: { datasets: oPts.map(d => ({ label: d.owner, ownerKey: d.owner, data: [d], pointRadius: 7, pointHoverRadius: 9, ...teamBubbleStyle(d.owner, activeOwner) })) },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: c => `${c.raw.owner}: win ${c.raw.y.toFixed(1)}% · all-play ${c.raw.x.toFixed(1)}% · luck ${sgn(c.raw.luck)} wins (${c.raw.w} actual vs ${fmt1(c.raw.exp)} expected)` } },
+        ownerLabels: { mode: 'bubble' } },
+      scales: {
+        x: { min: oLo, max: oHi, title: { display: true, text: 'All-Play %', color: '#334155' }, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+        y: { min: oLo, max: oHi, title: { display: true, text: 'Actual Win %', color: '#334155' }, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+      },
+      onClick: (e, els, c) => { if (els.length) setActiveOwner(c.data.datasets[els[0].datasetIndex].ownerKey); },
+    },
+    plugins: [oDiag, ownerLabelPlugin],
   });
   document.getElementById('luck-alltime-body').innerHTML = owners.map(o => {
     const cls = o.luck > 1 ? 'luck-pos' : o.luck < -1 ? 'luck-neg' : 'luck-zero';
@@ -3383,7 +3400,7 @@ function applyHighlight() {
   });
 
   // ── All-Time + Season charts: grey, gold for selected ─
-  ['scatter-alltime', 'scatter-2025', 'allplay-chart', 'allplay-alltime'].forEach(id => {
+  ['scatter-alltime', 'scatter-2025', 'allplay-chart', 'allplay-alltime', 'luck-alltime'].forEach(id => {
     const c = chartInstances[id];
     if (!c) return;
     const sty = id !== 'scatter-alltime' ? teamBubbleStyle : bubbleStyle;
