@@ -614,6 +614,9 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
         <p style="font-size:10px;color:#334155;margin-top:6px">Green = lucky &middot; red = unlucky &middot; current owners</p></div>
       <div><table class="data-table"><thead><tr><th>Owner</th><th class="num">Actual W</th><th class="num">Expected W</th><th class="num">Luck</th><th class="num">Per season</th></tr></thead><tbody id="luck-alltime-body"></tbody></table></div>
     </div>
+    <div class="section-title" style="margin-top:24px">All-Play % by Team Season <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">&middot; every full regular season, actual win % vs. all-play win %</span></div>
+    <div class="chart-wrap" style="height:460px"><canvas id="allplay-alltime"></canvas></div>
+    <p style="font-size:10px;color:#334155;margin-top:6px">One dot per team season &middot; above the dashed line = the schedule helped, below = it hurt &middot; click a dot to highlight that owner &middot; retired owners in grey</p>
     <div class="rec-grid" id="rec-luck" style="margin-top:20px"></div>
   </div>
   <div class="section">
@@ -2166,6 +2169,33 @@ function renderRecords() {
       <td class="num">${o.w}</td><td class="num">${fmt1(o.exp)}</td><td class="num ${cls}">${sgn(o.luck)}</td>
       <td class="num ${cls}">${sgn(o.luck / o.seasons, 2)}</td></tr>`; }).join('');
   const full = LR.filter(r => r.g >= 13);
+  destroyChart('allplay-alltime');
+  const apPts = {};
+  full.forEach(r => (apPts[r.owner] = apPts[r.owner] || []).push({ x: +(r.exp / r.g * 100).toFixed(1), y: +(r.w / r.g * 100).toFixed(1), owner: r.owner, year: r.year, luck: (r.w - r.exp) / r.g * 100 }));
+  const apAll = Object.values(apPts).flat().flatMap(d => [d.x, d.y]);
+  const apLo = Math.max(0, Math.floor((Math.min(...apAll) - 5) / 5) * 5), apHi = Math.min(100, Math.ceil((Math.max(...apAll) + 5) / 5) * 5);
+  const apDiag = { id: 'allplayAllDiag', beforeDatasetsDraw(chart) {
+    const { ctx, scales: { x, y } } = chart;
+    ctx.save(); ctx.strokeStyle = '#475569'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x.getPixelForValue(apLo), y.getPixelForValue(apLo)); ctx.lineTo(x.getPixelForValue(apHi), y.getPixelForValue(apHi)); ctx.stroke();
+    ctx.setLineDash([]); ctx.font = '10px system-ui'; ctx.fillStyle = '#475569'; ctx.textAlign = 'left';
+    ctx.fillText('Lucky (win % above all-play %)', x.getPixelForValue(apLo) + 8, y.getPixelForValue(apHi) + 14);
+    ctx.textAlign = 'right'; ctx.fillText('Unlucky', x.getPixelForValue(apHi) - 8, y.getPixelForValue(apLo) - 8);
+    ctx.restore(); } };
+  chartInstances['allplay-alltime'] = new Chart(document.getElementById('allplay-alltime'), {
+    type: 'scatter',
+    data: { datasets: Object.entries(apPts).map(([o, d]) => ({ label: o, ownerKey: o, data: d, pointRadius: 5, pointHoverRadius: 7, ...teamBubbleStyle(o, activeOwner) })) },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: c => `${c.raw.owner} ${c.raw.year}: win ${c.raw.y.toFixed(1)}% · all-play ${c.raw.x.toFixed(1)}% · luck ${sgn(c.raw.luck)} pts` } } },
+      scales: {
+        x: { min: apLo, max: apHi, title: { display: true, text: 'All-Play %', color: '#334155' }, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+        y: { min: apLo, max: apHi, title: { display: true, text: 'Actual Win %', color: '#334155' }, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+      },
+      onClick: (e, els, c) => { if (els.length) setActiveOwner(c.data.datasets[els[0].datasetIndex].ownerKey); },
+    },
+    plugins: [apDiag],
+  });
   const lRows = arr => arr.slice(0, REC_N).map(r => ({ main: r.owner + retiredTag(r.owner) + teamTag(r.owner, r.year), sub: `${r.year} · ${r.w} wins vs ${fmt1(r.exp)} expected`, val: sgn(r.luck), cur: r.year === CURRENT_YEAR }));
   document.getElementById('rec-luck').innerHTML =
     recCard('Luckiest seasons',   lRows([...full].sort((a, b) => b.luck - a.luck))) +
@@ -3353,7 +3383,7 @@ function applyHighlight() {
   });
 
   // ── All-Time + Season charts: grey, gold for selected ─
-  ['scatter-alltime', 'scatter-2025', 'allplay-chart'].forEach(id => {
+  ['scatter-alltime', 'scatter-2025', 'allplay-chart', 'allplay-alltime'].forEach(id => {
     const c = chartInstances[id];
     if (!c) return;
     const sty = id !== 'scatter-alltime' ? teamBubbleStyle : bubbleStyle;
