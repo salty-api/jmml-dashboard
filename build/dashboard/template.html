@@ -729,7 +729,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <div class="chart-row">
       <div>
         <div class="chart-wrap" style="height:360px"><canvas id="allplay-chart"></canvas></div>
-        <p style="font-size:10px;color:#334155;margin-top:6px">Colored bar = actual win % &middot; grey bar = all-play win %</p>
+        <p style="font-size:10px;color:#334155;margin-top:6px">X = all-play win % &middot; Y = actual win % &middot; above the dashed line = the schedule helped, below = it hurt</p>
       </div>
       <div>
         <table class="data-table" id="allplay-table">
@@ -3047,19 +3047,35 @@ function renderAllPlay(table) {
     const ap = r.g ? r.exp / r.g : 0;
     return { owner: r.owner, win, ap, gap: (win - ap) * 100 };
   }).sort((a, b) => b.ap - a.ap);
+  const vals = rows.flatMap(r => [r.win * 100, r.ap * 100]);
+  const lo = Math.max(0, Math.floor((Math.min(...vals) - 5) / 5) * 5), hi = Math.min(100, Math.ceil((Math.max(...vals) + 5) / 5) * 5);
+  const diagonal = { id: 'allplayDiagonal', beforeDatasetsDraw(chart) {
+    const { ctx, scales: { x, y } } = chart;
+    ctx.save(); ctx.strokeStyle = '#475569'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x.getPixelForValue(lo), y.getPixelForValue(lo)); ctx.lineTo(x.getPixelForValue(hi), y.getPixelForValue(hi)); ctx.stroke();
+    ctx.setLineDash([]); ctx.font = '10px system-ui'; ctx.fillStyle = '#475569'; ctx.textAlign = 'left';
+    ctx.fillText('Lucky (win % above all-play %)', x.getPixelForValue(lo) + 8, y.getPixelForValue(hi) + 14);
+    ctx.textAlign = 'right'; ctx.fillText('Unlucky', x.getPixelForValue(hi) - 8, y.getPixelForValue(lo) - 8);
+    ctx.restore(); } };
   chartInstances['allplay-chart'] = new Chart(document.getElementById('allplay-chart'), {
-    type: 'bar',
-    data: { labels: rows.map(r => r.owner), datasets: [
-      { label: 'Win %', data: rows.map(r => +(r.win * 100).toFixed(1)), backgroundColor: rows.map(r => ownerColor(r.owner) + 'cc'), borderRadius: 2 },
-      { label: 'All-Play %', data: rows.map(r => +(r.ap * 100).toFixed(1)), backgroundColor: '#64748b88', borderRadius: 2 },
-    ] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } },
-        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw.toFixed(1)}%`, afterBody: items => `Schedule luck ${sgn(rows[items[0].dataIndex].gap)} pts` } } },
-      scales: { x: { min: 0, max: 100, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
-                y: { grid: { display: false }, ticks: { color: '#94a3b8' } } },
-      onClick: (e, els, c) => { if (els.length) setActiveOwner(c.data.labels[els[0].index]); },
+    type: 'scatter',
+    data: { datasets: rows.map(r => ({
+      label: r.owner, ownerKey: r.owner,
+      data: [{ x: +(r.ap * 100).toFixed(1), y: +(r.win * 100).toFixed(1), owner: r.owner, gap: r.gap }],
+      pointRadius: 7, pointHoverRadius: 9,
+      ...teamBubbleStyle(r.owner, activeOwner),
+    })) },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        tooltip: { callbacks: { label: c => `${c.raw.owner}: win ${c.raw.y.toFixed(1)}% · all-play ${c.raw.x.toFixed(1)}% · schedule luck ${sgn(c.raw.gap)} pts` } },
+        ownerLabels: { mode: 'bubble' } },
+      scales: {
+        x: { min: lo, max: hi, title: { display: true, text: 'All-Play %', color: '#334155' }, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+        y: { min: lo, max: hi, title: { display: true, text: 'Actual Win %', color: '#334155' }, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+      },
+      onClick: (e, els, c) => { if (els.length) setActiveOwner(c.data.datasets[els[0].datasetIndex].ownerKey); },
     },
+    plugins: [diagonal, ownerLabelPlugin],
   });
   document.getElementById('allplay-body').innerHTML = rows.map(r => {
     const cls = r.gap > 1 ? 'luck-pos' : r.gap < -1 ? 'luck-neg' : 'luck-zero';
@@ -3337,10 +3353,10 @@ function applyHighlight() {
   });
 
   // ── All-Time + Season charts: grey, gold for selected ─
-  ['scatter-alltime', 'scatter-2025'].forEach(id => {
+  ['scatter-alltime', 'scatter-2025', 'allplay-chart'].forEach(id => {
     const c = chartInstances[id];
     if (!c) return;
-    const sty = id === 'scatter-2025' ? teamBubbleStyle : bubbleStyle;
+    const sty = id !== 'scatter-alltime' ? teamBubbleStyle : bubbleStyle;
     c.data.datasets.forEach(ds => Object.assign(ds, sty(ds.ownerKey, ao)));
     c.update('none');
   });
