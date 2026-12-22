@@ -724,6 +724,23 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
   </div>
 
   <div class="section">
+    <div class="section-title">All-Play % <span style="font-weight:400;text-transform:none;font-size:10px;color:#334155">· win % vs. all-play win % (regular season)</span></div>
+    <p style="font-size:11px;color:#475569;margin:-4px 0 12px">All-play % is the record a team would have if it played every other team every week (a tie counts as half a win). The gap between actual win % and all-play % is schedule luck: positive means the schedule helped.</p>
+    <div class="chart-row">
+      <div>
+        <div class="chart-wrap" style="height:360px"><canvas id="allplay-chart"></canvas></div>
+        <p style="font-size:10px;color:#334155;margin-top:6px">Colored bar = actual win % &middot; grey bar = all-play win %</p>
+      </div>
+      <div>
+        <table class="data-table" id="allplay-table">
+          <thead><tr><th>Owner</th><th class="num">Win %</th><th class="num">All-Play %</th><th class="num">Gap (pts)</th></tr></thead>
+          <tbody id="allplay-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
     <div class="section-title"><span id="recap-title">Latest Week</span> <span id="recap-updated" style="font-weight:400;text-transform:none;font-size:10px;color:#64748b"></span></div>
     <div class="kpi-row" id="recap-cards"></div>
     <div class="matchup-grid" id="recap-grid"></div>
@@ -1204,8 +1221,8 @@ function renderFinishHistory() {
     const v = years.map(y => val(o, y)).filter(x => x != null);
     return { o, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null };
   }).sort((a, b) => (a.avg ?? 99) - (b.avg ?? 99));
-  const cellStyle = f => f === 1 ? 'background:#fcd34d;color:#3b2800'
-    : f <= 4 ? `background:${['#15803d', '#16a34a', '#22c55e'][f - 2]};color:#052e16`
+  const cellStyle = f => f === 1 ? 'background:#fbbf24;color:#3b2800;box-shadow:0 0 0 1px #fde68a,0 0 8px #fbbf2480'
+    : f <= 4 ? `background:${['#2f6f52', '#3a7d5e', '#468a6a'][f - 2]};color:#d1fae5`
     : f <= 8 ? 'background:#1e293b;color:#94a3b8'
     : `background:${['#7f1d1d', '#991b1b', '#b91c1c', '#dc2626'][Math.min(f - 9, 3)]};color:#fecaca`;
   document.getElementById('finish-heatmap').innerHTML = `<table class="hm"><thead><tr><th></th>${
@@ -2000,6 +2017,7 @@ function renderSeason() {
   renderPreview(games, table, lastWeek);
   renderSeasonScatter(table);
   renderLuck(table);
+  renderAllPlay(table);
   renderRecap(games, lastWeek);
   renderWeeklyScores(games);
   renderScoreboards(games, 'matchup-grid');
@@ -3020,6 +3038,33 @@ function renderLuck(table) {
       <td class="num">${fmt1(r.papg)}</td>
     </tr>`;
   }).join('');
+}
+
+function renderAllPlay(table) {
+  destroyChart('allplay-chart');
+  const rows = table.map(r => {
+    const win = r.g ? (r.w + 0.5 * (r.g - r.w - r.l)) / r.g : 0;
+    const ap = r.g ? r.exp / r.g : 0;
+    return { owner: r.owner, win, ap, gap: (win - ap) * 100 };
+  }).sort((a, b) => b.ap - a.ap);
+  chartInstances['allplay-chart'] = new Chart(document.getElementById('allplay-chart'), {
+    type: 'bar',
+    data: { labels: rows.map(r => r.owner), datasets: [
+      { label: 'Win %', data: rows.map(r => +(r.win * 100).toFixed(1)), backgroundColor: rows.map(r => ownerColor(r.owner) + 'cc'), borderRadius: 2 },
+      { label: 'All-Play %', data: rows.map(r => +(r.ap * 100).toFixed(1)), backgroundColor: '#64748b88', borderRadius: 2 },
+    ] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } },
+        tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw.toFixed(1)}%`, afterBody: items => `Schedule luck ${sgn(rows[items[0].dataIndex].gap)} pts` } } },
+      scales: { x: { min: 0, max: 100, grid: { color: '#1a2030' }, ticks: { color: '#475569', callback: v => v + '%' } },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8' } } },
+      onClick: (e, els, c) => { if (els.length) setActiveOwner(c.data.labels[els[0].index]); },
+    },
+  });
+  document.getElementById('allplay-body').innerHTML = rows.map(r => {
+    const cls = r.gap > 1 ? 'luck-pos' : r.gap < -1 ? 'luck-neg' : 'luck-zero';
+    return `<tr data-owner="${r.owner}" onclick="setActiveOwner('${r.owner}')"><td><span class="owner-dot" style="background:${greyFor(r.owner)}"></span>${r.owner}</td>
+      <td class="num">${fmtPct(r.win)}</td><td class="num">${fmtPct(r.ap)}</td><td class="num ${cls}">${sgn(r.gap)}</td></tr>`; }).join('');
 }
 
 function renderRecap(games, week) {
