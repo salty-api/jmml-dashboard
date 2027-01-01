@@ -596,7 +596,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     <table class="data-table" id="owner-seasons">
       <thead><tr>
         <th>Season</th><th>Team</th><th class="num">Record</th><th class="num">PF</th><th class="num">PA</th>
-        <th class="num">Reg Season</th><th>Final</th><th class="num">Won</th><th class="num">Profit</th>
+        <th class="num">Reg Season</th><th>Final</th><th class="num" title="Final rank if every team plays out the consolation bracket (ESPN, 2019+)">Consol.</th><th class="num">Won</th><th class="num">Profit</th>
       </tr></thead>
       <tbody id="owner-seasons-body"></tbody>
     </table>
@@ -1875,6 +1875,7 @@ function renderOwner() {
     <td class="num">${fmt1(s.points_for)}</td><td class="num">${fmt1(s.points_against)}</td>
     <td class="num" ${(moneyFinal(s) && s.reg_season_finish === 1) ? 'style="background:#4ade8033;color:#4ade80;font-weight:600"' : (moneyFinal(s) && s.reg_season_finish === 2) ? 'style="background:#4ade8014;color:#86efac;font-weight:600"' : ''}>${moneyFinal(s) && s.reg_season_finish ? '#' + s.reg_season_finish : '—'}</td>
     <td>${finishBadge(s)}</td>
+    <td class="num" style="color:#60a5fa99">${s.consolation_finish ? '#' + s.consolation_finish : '—'}</td>
     <td class="num">${moneyFinal(s) ? fmtUsd(s.won || 0) : '—'}</td>
     <td class="num" style="color:${(s.profit||0) >= 0 ? '#4ade80' : '#f87171'}">${moneyFinal(s) && s.profit != null ? fmtUsd(s.profit) : '—'}</td>
   </tr>`).join('');
