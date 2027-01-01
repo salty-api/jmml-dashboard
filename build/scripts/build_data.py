@@ -353,6 +353,18 @@ def fix_regular_season_records(seasons, matchups):
     print(f"  Corrected {n} season W-L records to regular season only (ESPN 2019+, matchups 2017-18)")
 
 
+def add_consolation_finish(seasons):
+    """consolation_finish = ESPN's final rank once every team plays out out its bracket (2019+, completed seasons).
+    The sheet's `finish` for non-playoff teams is their regular-season finish, so this is a separate field; None when unavailable."""
+    f = OUT_DIR / "consolation.json"
+    cons = json.load(open(f)) if f.exists() else {}
+    for r in seasons:
+        c = cons.get(str(r["season"]))
+        rank = c["ranks"].get(r["owner"]) if c and c.get("complete") else None
+        r["consolation_finish"] = rank if rank and rank > 0 else None
+    print(f"  Added consolation_finish for {sum(1 for r in seasons if r['consolation_finish'])} seasons")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
@@ -362,6 +374,7 @@ def main():
     patch_matchups(matchups)
     fix_regular_season_records(seasons, matchups)
     derive_current_record(seasons, matchups)
+    add_consolation_finish(seasons)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -397,6 +410,7 @@ def main():
         lc = OUT_DIR / "logo_colors.json"
         app_js = (f"const SEASONS={cj(seasons)};const MATCHUPS={cj(matchups)};const H2H={cj(h2h)};const META={cj(meta)};"
                   f"const PLAYERS={cj(load_players())};const LOGOS={cj(build_logos(meta['owners']))};"
+                  f"const CONSOL={(OUT_DIR / 'consolation.json').read_text() if (OUT_DIR / 'consolation.json').exists() else '{}'};"
                   f"const LOGO_COLORS={lc.read_text().replace(chr(10), '') if lc.exists() else '{}'};\n")
         (DASHBOARD.parent / "app-data.js").write_text(app_js)
         html = html.replace("__DATAHASH__", hashlib.md5(app_js.encode()).hexdigest()[:10])
