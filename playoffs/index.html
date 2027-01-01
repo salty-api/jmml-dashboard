@@ -1771,11 +1771,11 @@ function renderOwner() {
     type: 'line',
     data: { labels: years, datasets: [
       { label: 'Consolation bracket (ESPN)', data: finSeasons.map(s => consolFinish(s)),
-        borderColor: 'rgba(96,165,250,0.28)', backgroundColor: 'rgba(96,165,250,0.28)', borderWidth: 2, pointRadius: 3, tension: 0.2, spanGaps: false, order: 3 },
+        borderColor: 'rgba(96,165,250,0.15)', backgroundColor: 'rgba(96,165,250,0.22)', borderWidth: 2, pointRadius: 3, tension: 0.2, spanGaps: false, order: 3 },
       { label: 'Regular season', data: finSeasons.map(s => s.reg_season_finish),
-        borderColor: '#94a3b8', backgroundColor: '#94a3b8', borderWidth: 2.5, pointRadius: 3, tension: 0.2, spanGaps: true, order: 2 },
+        borderColor: 'rgba(148,163,184,0.65)', backgroundColor: '#94a3b8', borderWidth: 2.5, pointRadius: 3, tension: 0.2, spanGaps: true, order: 2 },
       { label: 'Final', data: finSeasons.map(s => s.finish),
-        borderColor: GOLD, backgroundColor: GOLD, borderWidth: 3, pointRadius: 4, tension: 0.2, spanGaps: true, order: 1 },
+        borderColor: GOLD + 'b3', backgroundColor: GOLD, borderWidth: 3, pointRadius: 4, tension: 0.2, spanGaps: true, order: 1 },
     ]},
     options: {
       responsive: true, maintainAspectRatio: false,
