@@ -256,6 +256,10 @@ table.hm tr.dimmed { opacity: 0.15; }
 .hist-clear { font-weight: 600; text-transform: none; font-size: 10px; color: #94a3b8; cursor: pointer; margin-left: 6px; border: 1px solid #334155; border-radius: 10px; padding: 1px 8px; }
 .hist-clear:hover { color: #e2e8f0; border-color: #64748b; }
 .toggle-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; border: 1px solid #1e293b; background: #111520; color: #475569; transition: background .15s, color .15s; user-select: none; margin-left: 10px; }
+.seg { display: inline-flex; border: 1px solid #1e293b; border-radius: 20px; overflow: hidden; margin-left: 10px; vertical-align: middle; }
+.seg button { font: inherit; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 3px 11px; background: transparent; color: #64748b; border: 0; cursor: pointer; text-transform: none; }
+.seg button:hover { color: #94a3b8; }
+.seg button.on { background: #fbbf24; color: #1a1205; }
 .toggle-pill:hover { background: #1a2030; color: #94a3b8; }
 .toggle-pill.on { background: #1e293b; color: #e2e8f0; border-color: #334155; }
 .toggle-pill .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
@@ -449,7 +453,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     </div>
     <div>
       <div class="section-title"><span id="finish-title">Playoff Finish History</span>
-        <span class="toggle-pill" id="finish-toggle" onclick="toggleFinishMode()"><span class="pill-dot"></span><span id="finish-toggle-label">Final finish</span></span></div>
+        <span class="seg" id="finish-toggle" role="group" aria-label="Finish type"><button class="on" data-mode="final" onclick="setFinishMode('final')">Final finish</button><button data-mode="reg" onclick="setFinishMode('reg')">Regular season</button></span></div>
       <div class="hm-wrap" id="finish-heatmap"></div>
       <p style="font-size:10px;color:#334155;margin-top:6px"><span id="finish-note">Final finish after the playoffs (1 = champion)</span> · gold = 1st · green = top 4 · red = bottom 4 · click a row to highlight</p>
     </div>
@@ -1239,12 +1243,11 @@ function renderAllTimeScatter() {
 }
 
 let finishMode = 'final';
-function toggleFinishMode() {
-  finishMode = finishMode === 'final' ? 'reg' : 'final';
+function setFinishMode(mode) {
+  finishMode = mode;
   const fin = finishMode === 'final';
+  document.querySelectorAll('#finish-toggle button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   document.getElementById('finish-title').textContent = fin ? 'Playoff Finish History' : 'Regular Season Finish History';
-  document.getElementById('finish-toggle-label').textContent = fin ? 'Final finish' : 'Regular season';
-  document.getElementById('finish-toggle').classList.toggle('on', !fin);
   document.getElementById('finish-note').textContent = fin ? 'Final finish after the playoffs (1 = champion)' : 'Regular-season finish (1 = best record)';
   renderFinishHistory();
 }
