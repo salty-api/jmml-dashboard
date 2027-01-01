@@ -453,7 +453,7 @@ tr.rm-sep td { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
     </div>
     <div>
       <div class="section-title"><span id="finish-title">Playoff Finish History</span>
-        <span class="seg" id="finish-toggle" role="group" aria-label="Finish type"><button class="on" data-mode="final" onclick="setFinishMode('final')">Final finish</button><button data-mode="reg" onclick="setFinishMode('reg')">Regular season</button></span></div>
+        <span class="seg" id="finish-toggle" role="group" aria-label="Finish type"><button class="on" data-mode="final" onclick="setFinishMode('final')">Final finish</button><button data-mode="reg" onclick="setFinishMode('reg')">Regular season</button><button data-mode="blended" onclick="setFinishMode('blended')" title="Playoff finish for main-bracket teams; regular-season finish for consolation teams">Blended</button></span></div>
       <div class="hm-wrap" id="finish-heatmap"></div>
       <p style="font-size:10px;color:#334155;margin-top:6px"><span id="finish-note">Final finish after the playoffs (1 = champion)</span> · gold = 1st · green = top 4 · red = bottom 4 · click a row to highlight</p>
     </div>
@@ -1245,17 +1245,16 @@ function renderAllTimeScatter() {
 let finishMode = 'final';
 function setFinishMode(mode) {
   finishMode = mode;
-  const fin = finishMode === 'final';
   document.querySelectorAll('#finish-toggle button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-  document.getElementById('finish-title').textContent = fin ? 'Playoff Finish History' : 'Regular Season Finish History';
-  document.getElementById('finish-note').textContent = fin ? 'Final finish after the playoffs (1 = champion)' : 'Regular-season finish (1 = best record)';
+  document.getElementById('finish-title').textContent = { final: 'Playoff Finish History', reg: 'Regular Season Finish History', blended: 'Blended Finish History' }[mode];
+  document.getElementById('finish-note').textContent = { final: 'Final finish after the playoffs (1 = champion)', reg: 'Regular-season finish (1 = best record)',
+    blended: 'Playoff finish for main-bracket teams, regular-season finish for consolation teams (they are not competing)' }[mode];
   renderFinishHistory();
 }
 function renderFinishHistory() {
-  const fin = finishMode === 'final';
   const years = META.years.filter(y => y >= 2009 && SEASONS.filter(s => s.season === y).every(s => s.finish != null));
   const val = (o, y) => { const s = SEASONS.find(s => s.owner === o && s.season === y);
-    return s && s.finish != null ? (fin ? s.finish : s.reg_season_finish) ?? null : null; };
+    return s && s.finish != null ? ({ final: s.finish, reg: s.reg_season_finish, blended: s.blended_finish }[finishMode]) ?? null : null; };
   const rows = META.current_owners.map(o => {
     const v = years.map(y => val(o, y)).filter(x => x != null);
     return { o, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null };

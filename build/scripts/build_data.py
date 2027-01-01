@@ -362,6 +362,8 @@ def add_consolation_finish(seasons):
         c = cons.get(str(r["season"]))
         rank = c["ranks"].get(r["owner"]) if c and c.get("complete") else None
         r["consolation_finish"] = rank if rank and rank > 0 else None
+        # blended: main-bracket teams keep their playoff finish; consolation teams aren't competing, so use their regular-season finish
+        r["blended_finish"] = None if r["finish"] is None else (r["finish"] if r["playoff_appearances"] else r["reg_season_finish"])
     print(f"  Added consolation_finish for {sum(1 for r in seasons if r['consolation_finish'])} seasons")
 
 
